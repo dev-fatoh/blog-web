@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 export default async function Blog() {
   const db = await getDb();
   const posts = (await db.getRepository("Post").find()) as Post[];
-  console.log(posts.map((p) => [p.id, p.photoUrl]));
   return (
     <div className={styles.container}>
       {posts.map((post: Post) => (

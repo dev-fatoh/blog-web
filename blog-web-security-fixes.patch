@@ -1,0 +1,109 @@
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index 7601af4..5b22326 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -4,7 +4,25 @@ import { NextResponse } from "next/server";
+ 
+ export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+   const { id } = await params;
++  const numericId = Number(id);
++  if (!Number.isInteger(numericId) || numericId <= 0) {
++    return NextResponse.json({ error: "User not found." }, { status: 404 });
++  }
++
+   await getDb();
+-  const user = await User.findOne({ where: { id: Number(id) }, relations: { posts: true } });
+-  return NextResponse.json(user);
++  const user = await User.findOne({ where: { id: numericId }, relations: { posts: true } });
++  if (!user) {
++    return NextResponse.json({ error: "User not found." }, { status: 404 });
++  }
++
++  // Allowlist: only safe fields go to the client. The old version
++  // returned the whole user object, password hash included.
++  return NextResponse.json({
++    id: user.id,
++    name: user.name,
++    email: user.email,
++    photoUrl: user.photoUrl,
++    createdAt: user.createdAt,
++    posts: user.posts,
++  });
+ }
+diff --git a/src/lib/session.ts b/src/lib/session.ts
+index 1233ed5..835adb7 100644
+--- a/src/lib/session.ts
++++ b/src/lib/session.ts
+@@ -1,12 +1,40 @@
+ import { cookies } from "next/headers";
++import { createHmac, timingSafeEqual } from "node:crypto";
+ 
+ export const SESSION_COOKIE = "session";
+ const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+ 
+-/** Persist the signed-in user's id in an httpOnly cookie. Call from a Route Handler. */
++/**
++ * The secret used to sign session cookies. Generate one with:
++ *   openssl rand -hex 32
++ * and put it in .env.local as SESSION_SECRET. Without it the app
++ * refuses to create or read a session, instead of silently
++ * falling back to an unsigned cookie.
++ */
++function getSecret(): string {
++  const secret = process.env.SESSION_SECRET;
++  if (!secret) {
++    throw new Error(
++      "SESSION_SECRET is not set. Generate one with `openssl rand -hex 32` and add it to .env.local.",
++    );
++  }
++  return secret;
++}
++
++function sign(value: string): string {
++  return createHmac("sha256", getSecret()).update(value).digest("hex");
++}
++
++/**
++ * Persist the signed-in user's id in a signed httpOnly cookie.
++ * The cookie value is `<userId>.<hmac>`, so changing the id
++ * without knowing SESSION_SECRET makes the signature check fail.
++ * Call from a Route Handler.
++ */
+ export async function setSession(userId: number): Promise<void> {
+   const cookieStore = await cookies();
+-  cookieStore.set(SESSION_COOKIE, String(userId), {
++  const value = String(userId);
++  cookieStore.set(SESSION_COOKIE, `${value}.${sign(value)}`, {
+     httpOnly: true,
+     sameSite: "lax",
+     secure: process.env.NODE_ENV === "production",
+@@ -21,11 +49,24 @@ export async function clearSession(): Promise<void> {
+   cookieStore.delete(SESSION_COOKIE);
+ }
+ 
+-/** Read the current user's id from the session cookie, or null if signed out. */
++/**
++ * Read the current user's id from the session cookie, or null if
++ * signed out or the cookie was tampered with. A forged id fails
++ * the signature check and is treated as signed out.
++ */
+ export async function getSessionUserId(): Promise<number | null> {
+   const cookieStore = await cookies();
+   const value = cookieStore.get(SESSION_COOKIE)?.value;
+   if (!value) return null;
+-  const id = Number(value);
+-  return Number.isInteger(id) && id > 0 ? id : null;
+-}
+\ No newline at end of file
++
++  const [id, signature] = value.split(".");
++  if (!id || !signature) return null;
++
++  const expected = Buffer.from(sign(id));
++  const given = Buffer.from(signature);
++  if (given.length !== expected.length) return null;
++  if (!timingSafeEqual(given, expected)) return null;
++
++  const numericId = Number(id);
++  return Number.isInteger(numericId) && numericId > 0 ? numericId : null;
++}
