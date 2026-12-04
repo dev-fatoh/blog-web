@@ -7,12 +7,14 @@ import styles from "./likeButton.module.css";
 export default function LikeButton({
   postId,
   initialLikes = 0,
+  initialLiked = false
 }: {
   postId: number;
   initialLikes?: number;
+  initialLiked?:boolean;
 }) {
   const [likes, setLikes] = useState(initialLikes);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(initialLiked);
   const [pending, setPending] = useState(false);
 
   const handleLike = async () => {

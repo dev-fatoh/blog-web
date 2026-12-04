@@ -8,6 +8,7 @@ import LikeButton from "@/components/likeButton/likeButton";
 import { Post } from "@/entities/Post";
 import { getDb } from "@/lib/data-source";
 import Link from "next/link";
+import { getSessionUserId } from "@/lib/session";
 
 // Memoized per request so generateMetadata and the page share one query.
 const getPost = cache(async (id: string): Promise<Post | null> => {
@@ -36,7 +37,6 @@ export async function generateMetadata({
     description: post.content.slice(0, 160),
   };
 }
-
 export default async function SinglePost({
   params,
 }: {
@@ -47,6 +47,15 @@ export default async function SinglePost({
   if (!post) notFound();
 
   const { title, photoUrl, author, content, id: postId, likes } = post;
+const userId= await getSessionUserId()
+let initialLiked = false
+if(userId){
+  const db= await getDb()
+  initialLiked = !! (await db.getRepository("PostLike").findOne({
+    where:{userId,postId}
+  }))
+}
+
 
   return (
     <div className={styles.container}>
@@ -57,7 +66,7 @@ export default async function SinglePost({
         <h1 className={styles.title}>{title}</h1>
         <div className={styles.details}>
           <User author={author} />
-          <LikeButton postId={postId} initialLikes={likes} />
+          <LikeButton postId={postId} initialLikes={likes} initialLiked={initialLiked} />
         </div>
         <div className={styles.content}>{content}</div>
       <Link className={styles.link} href={`/userPosts/${author?.id}`}>
