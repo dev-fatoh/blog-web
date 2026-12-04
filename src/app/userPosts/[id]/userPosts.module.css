@@ -1,0 +1,19 @@
+.postContainer {
+  display: flex;
+  flex-wrap: wrap;
+}
+.header {
+  color: red;
+  font-size: 30px;
+  margin-bottom: 20px;
+}
+@media screen and (max-width: 1280px) {
+  .post {
+    width: 45%;
+  }
+}
+@media screen and (max-width: 768px) {
+  .post {
+    width: 100%;
+  }
+}

@@ -1,0 +1,87 @@
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  padding: 4rem 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  padding: 3rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 2rem 4rem var(--shadow);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.name {
+  font-size: 3rem;
+  text-transform: capitalize;
+  text-wrap: balance;
+}
+
+.email {
+  color: var(--text-soft);
+}
+
+.meta {
+  font-size: 1.4rem;
+  color: var(--text-soft);
+}
+
+.link {
+  align-self: flex-start;
+  margin-top: 0.6rem;
+  color: var(--btn);
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 2px;
+}
+
+.actions {
+  margin-top: 0.8rem;
+}
+
+.posts {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.postsTitle {
+  font-size: 2.4rem;
+}
+
+.empty {
+  color: var(--text-soft);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+}

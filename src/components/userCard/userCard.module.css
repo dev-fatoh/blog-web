@@ -1,0 +1,31 @@
+.container {
+  margin-block: 4rem;
+}
+.top {
+  margin-bottom: 12px;
+
+  flex: 1;
+}
+.imgContainer {
+  width: 90%;
+  height: 250px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+.img {
+  object-fit: cover;
+  width: 100%;
+}
+.title {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+.desc {
+  margin-bottom: 20px;
+  width: 90%;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.4;
+  color: grey;
+}

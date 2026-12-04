@@ -1,0 +1,223 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  min-height: 0;
+  gap: clamp(1.5rem, 4vh, 4rem);
+  align-items: stretch;
+  padding: clamp(1rem, 3vh, 3rem) 0;
+}
+
+/* Brand / marketing panel */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vh, 4rem);
+  color: var(--text);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(54, 115, 253, 0.35), transparent 55%),
+    linear-gradient(135deg, var(--bg-soft), var(--card-bg));
+  border: 1px solid var(--border);
+  box-shadow: 0 2rem 4rem var(--shadow);
+}
+
+.brandInner {
+  max-width: 34rem;
+}
+
+.brandLogo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(3.6rem, 6vh, 5.6rem);
+  height: clamp(3.6rem, 6vh, 5.6rem);
+  font-size: clamp(1.6rem, 3vh, 2.4rem);
+  color: #fff;
+  background-color: var(--btn);
+  margin-bottom: clamp(1.2rem, 3vh, 2.4rem);
+}
+
+.brandTitle {
+  font-size: clamp(2rem, 4.4vh, 3.2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-bottom: clamp(0.8rem, 2vh, 1.6rem);
+}
+
+.brandText {
+  font-size: clamp(1.3rem, 2.2vh, 1.6rem);
+  line-height: 1.5;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+/* Form panel */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.card {
+  width: 100%;
+  max-width: 42rem;
+  padding: clamp(1.8rem, 4vh, 3.2rem);
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 2rem 4rem var(--shadow);
+  backdrop-filter: blur(6px);
+}
+
+.title {
+  font-size: clamp(2rem, 3.8vh, 2.8rem);
+  text-wrap: balance;
+  margin-bottom: clamp(0.4rem, 1vh, 0.8rem);
+}
+
+.subtitle {
+  font-size: clamp(1.2rem, 1.9vh, 1.4rem);
+  color: var(--text-soft);
+  margin-bottom: clamp(1.2rem, 3vh, 2.8rem);
+}
+
+.subtitle a {
+  color: var(--btn);
+  font-weight: 600;
+}
+
+.subtitle a:hover {
+  text-decoration: underline;
+}
+
+.subtitle a:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 2px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.8rem, 1.8vh, 1.6rem);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-size: clamp(1.2rem, 1.9vh, 1.4rem);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.field input {
+  width: 100%;
+  padding: clamp(0.8rem, 1.6vh, 1.2rem) clamp(1rem, 1.8vh, 1.4rem);
+  font-size: clamp(1.3rem, 2vh, 1.5rem);
+  color: var(--text);
+  background-color: var(--input-bg);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
+}
+
+.field input::placeholder {
+  color: var(--text-soft);
+  opacity: 0.7;
+}
+
+.field input:hover {
+  border-color: var(--btn);
+}
+
+.field input:focus-visible {
+  outline: none;
+  border-color: var(--btn);
+  box-shadow: 0 0 0 3px rgba(54, 115, 253, 0.35);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #ff6b6b;
+}
+
+.field input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.35);
+}
+
+.hint {
+  font-size: clamp(1.1rem, 1.6vh, 1.2rem);
+  color: var(--text-soft);
+}
+
+.error {
+  font-size: clamp(1.1rem, 1.6vh, 1.2rem);
+  color: #ff8080;
+}
+
+.liveRegion:empty {
+  display: none;
+}
+
+.submit {
+  margin-top: 0.4rem;
+  padding: clamp(0.9rem, 1.8vh, 1.3rem);
+  font-size: clamp(1.3rem, 2vh, 1.5rem);
+  font-weight: 700;
+  color: #fff;
+  background-color: var(--btn);
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  touch-action: manipulation;
+}
+
+.submit:hover {
+  background-color: var(--btn-hover);
+}
+
+.submit:active {
+  transform: scale(0.99);
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 2px;
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 1rem 0;
+  }
+  .brand {
+    display: none;
+  }
+  .card {
+    max-width: 46rem;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 901px) {
+  .brandText {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field input,
+  .submit {
+    transition: none;
+  }
+  .submit:active {
+    transform: none;
+  }
+}

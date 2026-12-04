@@ -1,0 +1,214 @@
+.container {
+  height: 8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  background-color: var(--bg);
+}
+
+.logo {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  font-size: 1.2rem;
+}
+
+.logoutButton {
+  min-width: 5rem;
+  color: var(--text);
+  border: none;
+  background-color: transparent;
+  border-radius: 2rem;
+  padding: 5px 10px;
+  text-align: center;
+  font-weight: 600;
+  font-size: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease;
+  touch-action: manipulation;
+}
+
+.logoutButton:hover {
+  background-color: var(--bg-soft);
+}
+
+.logoutButton:focus-visible {
+  outline: 2px solid var(--btn);
+  outline-offset: 2px;
+}
+
+.logoutButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.userName {
+  min-width: 0;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--text);
+}
+
+.mobileUserName {
+  display: none;
+}
+
+.themeToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.themeToggle:hover {
+  transform: scale(1.05);
+}
+
+.themeToggle:active {
+  transform: scale(0.98);
+}
+
+.menuButton,
+.mobileLinks {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .themeToggle {
+    width: 40px;
+    height: 40px;
+  }
+  .mobileLinks {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4rem;
+    z-index: 1000;
+    overscroll-behavior: contain;
+    transition: all 1s ease;
+  }
+  .close_btn {
+    align-self: flex-end;
+    margin-right: 2rem;
+    margin-bottom: 7rem;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--bg-soft);
+    transition: border-color 0.3s ease;
+  }
+  .close_btn button {
+    background-color: transparent;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .close_btn button:focus-visible {
+    outline: 2px solid var(--btn);
+    outline-offset: 2px;
+  }
+  .close_btn:hover {
+    border-color: var(--btn);
+  }
+
+  .links {
+    display: none;
+  }
+
+  .mobileUserName {
+    display: block;
+    position: absolute;
+    top: calc(6rem + 0.4rem);
+    left: 0;
+    max-width: 60vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: capitalize;
+    /* white-space: nowrap; */
+    font-weight: 700;
+    color: #ff4d4d;
+  }
+
+  .menuButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    background-color: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text);
+    transition:
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .menuButton:hover {
+    background-color: var(--btn);
+    border-color: var(--btn);
+    color: white;
+  }
+  .menuButton:active {
+    background-color: var(--btn);
+    border-color: var(--btn);
+    color: white;
+  }
+  .menuButton:focus-visible {
+    outline: 2px solid var(--btn);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .themeToggle,
+  .menuButton,
+  .close_btn,
+  .mobileLinks,
+  .logoutButton {
+    transition: none;
+  }
+  .themeToggle:hover,
+  .themeToggle:active {
+    transform: none;
+  }
+}
