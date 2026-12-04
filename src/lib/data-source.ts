@@ -16,7 +16,10 @@ export const AppDataSource =
     password: process.env.DB_PASSWORD,
     database: process.env.DB_DATABASE,
     entities: [User, Post], // import classes directly, not glob paths
-    synchronize: true, // use migrations; true only for quick local prototyping
+    synchronize: false, // use migrations; true only for quick local prototyping
+      ssl:{
+        rejectUnauthorized:false
+      },
     logging: process.env.NODE_ENV === "development",
     extra: { connectionLimit: 10 },
   });
