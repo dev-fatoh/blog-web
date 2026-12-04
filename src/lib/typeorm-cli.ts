@@ -3,6 +3,7 @@ import { DataSource } from "typeorm";
 import { config } from "dotenv";
 import { User } from "@/entities/User";
 import { Post } from "@/entities/Post";
+import { PostLike } from "@/entities/PostLike";
 
 config({ path: ".env.local" });
 
@@ -13,7 +14,7 @@ export default new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
-  entities: [User, Post],
+  entities: [User, Post,PostLike],
   migrations: ["src/migrations/*.ts"],
   synchronize: false, // migrations own the schema now, never true alongside them
 });
