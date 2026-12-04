@@ -26,6 +26,7 @@ export default function LikeButton({
       if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       setLikes(data.likes);
+      setLiked(data.liked)
     } catch {
       // Revert on failure.
       setLikes((n) => Math.max(0, n - 1));
