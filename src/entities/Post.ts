@@ -1,3 +1,4 @@
+import "reflect-metadata"
 import {
   BaseEntity,
   Entity,
@@ -15,7 +16,7 @@ export class Post extends BaseEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({type:"text"})
   title: string;
 
   @Column("text")
@@ -24,7 +25,7 @@ export class Post extends BaseEntity {
   @Column({ type: "varchar", nullable: true })
   photoUrl: string;
 
-  @Column()
+  @Column({type:"integer"})
   authorId: number;
 
   @Column({ type: "integer", default: 0 })

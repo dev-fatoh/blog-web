@@ -1,3 +1,4 @@
+import "reflect-metadata"
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, BaseEntity, type Relation } from "typeorm";
 import { OneToMany } from "typeorm";
 import { Post } from "./Post";
@@ -6,10 +7,10 @@ export class User extends BaseEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({type:"text"})
   name: string;
 
-  @Column({ unique: true })
+  @Column({type:"text", unique: true })
   email: string;
 
   @Column({ type: "varchar", nullable: true })
