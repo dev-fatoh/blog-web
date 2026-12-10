@@ -16,9 +16,9 @@ export default function Contact() {
 
       <div className={styles.formContainer}>
         <div className={styles.form}>
-          <input type="text" placeholder="Name and SurName" />
-          <input type="email" placeholder="Email Address" />
-          <input type="phone" placeholder="phone number {optional}" />
+          <input type="text" placeholder="Your name…" />
+          <input type="email" placeholder="Email address…" />
+          <input type="tel" placeholder="Phone number (optional)…" />
           <textarea cols={20} rows={5} placeholder="Message"></textarea>
           <button>send</button>
         </div>

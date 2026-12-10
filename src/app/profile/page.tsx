@@ -46,9 +46,9 @@ export default async function ProfilePage() {
         <div className={styles.about}>
           <h2 className={styles.jobTitle}>Web Design , Art Direction, UI/UX</h2>
           <p>
-            Lorem, ipsum dolor sit amet consectetur adipisicing elit. ipsam facere aspernatur obcaecati earum
-            quas totam aliquid, consequatur, nesciunt est tenetur harum. Minima, ducimus dolorum. Mollitia,
-            explicabo ad?
+            Designer and front-end developer focused on clean, accessible
+            interfaces. I write about React, Next.js, and visual design, and I
+            am always glad to collaborate on new ideas.
           </p>
         </div>
       </header>

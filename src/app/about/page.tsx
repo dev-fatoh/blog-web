@@ -15,23 +15,25 @@ export default function About() {
         <h2 className={styles.subtitle}>About Agency</h2>
         <h1 className={styles.title}>We create digital ideas that are bigger, bolder,braver and better</h1>
         <p className={styles.desc}>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse fugiat eaque neque minima inventore
-          repellendus rerum voluptatum fugit architecto. Eum.
+          Creative Thought Agency is a small studio of designers and engineers.
+          For over a decade we have helped startups and brands launch websites,
+          apps, and identities — from first sketch to shipped product — always
+          with craft, clarity, and care.
         </p>
         <div className={styles.boxes}>
           <div className={styles.box}>
-            <h1>10K+</h1>
-            <p>Year of experience</p>
+            <h1>250+</h1>
+            <p>Projects delivered</p>
           </div>
 
           <div className={styles.box}>
-            <h1>10K+</h1>
-            <p>Year of experience</p>
+            <h1>120+</h1>
+            <p>Happy clients</p>
           </div>
 
           <div className={styles.box}>
-            <h1>10K+</h1>
-            <p>Year of experience</p>
+            <h1>10+</h1>
+            <p>Years of experience</p>
           </div>
         </div>
       </div>
