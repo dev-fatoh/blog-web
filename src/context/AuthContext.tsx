@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-export type AuthUser = { id: number; name: string; email: string };
+export type AuthUser = { id: number; name: string; email: string; img: string };
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -82,7 +82,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new AuthError(data.error ?? "Unable to create account.", res.status);
+        throw new AuthError(
+          data.error ?? "Unable to create account.",
+          res.status,
+        );
       }
       const data = await res.json();
       setUser(data.user ?? data ?? null); // signup signs the user in on the server

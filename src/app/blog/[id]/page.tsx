@@ -2,13 +2,15 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import styles from "./singlePost.module.css";
-import User from "@/components/postUser/User";
 import PostImage from "@/components/postImage/postImage";
 import LikeButton from "@/components/likeButton/likeButton";
 import { Post } from "@/entities/Post";
 import { getDb } from "@/lib/data-source";
 import Link from "next/link";
 import { getSessionUserId } from "@/lib/session";
+import UserInfo from "@/components/userInfo/UserInfo";
+import CommentForm from "@/components/commentForm/commentForm";
+import Image from "next/image";
 
 // Memoized per request so generateMetadata and the page share one query.
 const getPost = cache(async (id: string): Promise<Post | null> => {
@@ -20,6 +22,7 @@ const getPost = cache(async (id: string): Promise<Post | null> => {
     where: { id: numericId },
     relations: { author: true },
   })) as Post | null;
+
   return post;
 });
 
@@ -46,16 +49,31 @@ export default async function SinglePost({
   const post = await getPost(id);
   if (!post) notFound();
 
-  const { title, photoUrl, author, content, id: postId, likes } = post;
-const userId= await getSessionUserId()
-let initialLiked = false
-if(userId){
-  const db= await getDb()
-  initialLiked = !! (await db.getRepository("PostLike").findOne({
-    where:{userId,postId}
-  }))
-}
+  const {
+    title,
+    photoUrl,
+    author,
+    content,
+    id: postId,
+    likes,
+    createdAt,
+  } = post;
+  const db = await getDb();
 
+  const comments = await db.getRepository("Comments").find({
+    where: { postId },
+    relations: { user: true },
+    order: { createdAt: "desc" },
+  });
+
+  const userId = await getSessionUserId();
+  let initialLiked = false;
+  if (userId) {
+    const db = await getDb();
+    initialLiked = !!(await db.getRepository("PostLike").findOne({
+      where: { userId, postId },
+    }));
+  }
 
   return (
     <div className={styles.container}>
@@ -65,14 +83,53 @@ if(userId){
       <div className={styles.textContainer}>
         <h1 className={styles.title}>{title}</h1>
         <div className={styles.details}>
-          <User author={author} />
-          <LikeButton postId={postId} initialLikes={likes} initialLiked={initialLiked} />
+          <UserInfo author={author} publishedAt={createdAt} />
+          <LikeButton
+            postId={postId}
+            initialLikes={likes}
+            initialLiked={initialLiked}
+          />
         </div>
         <div className={styles.content}>{content}</div>
-      <Link className={styles.link} href={`/userPosts/${author?.id}`}>
-        see all my posts {">>"}
-      </Link>
+        <section className={styles.comments}>
+          <h2 className={styles.commentsTitle}>Comments ({comments.length})</h2>
+          {userId ? (
+            <CommentForm postId={postId}>
+              <ul className={styles.commentList}>
+                {comments.map((comment) => (
+                  <li key={comment.id} className={styles.comment}>
+                    <div className={styles.commentHead}>
+                      <div className={styles.commentInfo}>
+                        <Image
+                          className={styles.commentAuthorPhoto}
+                          src={comment.user.photoUrl}
+                          alt={comment.user.name}
+                          width={10}
+                          height={10}
+                        />
 
+                        <span className={styles.commentAuthor}>
+                          {comment.user.name}
+                        </span>
+                      </div>
+                      <time className={styles.commentDate}>
+                        {new Date(comment.createdAt).toLocaleDateString(
+                          "en-GB",
+                        )}
+                      </time>
+                    </div>
+                    <p className={styles.commentBody}>{comment.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </CommentForm>
+          ) : (
+            <p className={styles.commentLogin}>Log in to comment.</p>
+          )}
+        </section>
+        <Link className={styles.link} href={`/userPosts/${author?.id}`}>
+          see all my posts {">>"}
+        </Link>
       </div>
     </div>
   );

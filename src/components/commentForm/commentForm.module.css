@@ -1,0 +1,77 @@
+.formModel {
+  position: absolute;
+  padding: 2rem;
+  border-radius: 0.7rem;
+  background-color: var(--bg);
+  top: 0;
+  right: 0;
+  transform: translate(-50%, 50%);
+  width: 50vw;
+  box-shadow: 2px 5px 20px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.field {
+  width: 100%;
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.4rem;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+  background-color: var(--bg);
+}
+
+.field:focus {
+  outline: 2px solid var(--btn);
+  outline-offset: 1px;
+}
+
+.error {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #d64545;
+}
+
+.submit {
+  position: absolute;
+  right: 1rem;
+  top: 0;
+
+  transform: translateY(50%);
+  z-index: 999;
+  font-size: 1.4rem;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  background: none;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.closeBtn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

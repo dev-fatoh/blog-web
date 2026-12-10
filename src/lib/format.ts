@@ -51,3 +51,11 @@ export function formatRelativeTime(
   }
   return rtf.format(0, "second"); // "now"
 }
+
+export function excerpt(content: string, max: number = 140): string {
+  const text = content.replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut) + "...";
+}

@@ -1,8 +1,11 @@
 .container {
+  width: 100%;
+  min-height: 100vh;
   display: flex;
-  align-items: center;
+  margin-top: 3rem;
   gap: 100px;
 }
+
 .imgContainer {
   flex: 1;
   position: relative;
@@ -10,39 +13,114 @@
   border-radius: 10px;
   overflow: hidden;
 }
+
 .img {
   object-fit: cover;
 }
+
 .textContainer {
-  position: relative;
   flex: 2;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+
 .title {
   font-size: 30px;
 }
+
 .details {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+
   gap: 20px;
 }
+
 .content {
   font-size: 16px;
+  max-width: 68ch;
+  white-space: pre-wrap;
   line-height: 1.6;
 }
+
 .link {
   text-decoration: underline;
   font-size: 1.2rem;
   font-weight: bold;
 }
+
+.comments {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.commentsTitle {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+}
+
+.commentLogin {
+  font-size: 1.4rem;
+  color: var(--text-soft);
+}
+
+.commentList {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  padding: 0;
+  list-style: none;
+  width: 90%;
+}
+
+.comment {
+  padding: 1.2rem;
+}
+
+.commentHead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.commentInfo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.commentAuthorPhoto {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+.commentAuthor {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.commentDate {
+  font-size: 1.2rem;
+  color: var(--text-soft);
+}
+
+.commentBody {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
 @media screen and (max-width: 768px) {
   .imgContainer {
     display: none;
   }
+
   .textContainer {
     align-items: center;
   }
+
   .details {
     flex-direction: column;
   }

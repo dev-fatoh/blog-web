@@ -19,6 +19,9 @@
   color: grey;
   font-weight: bold;
 }
+.username {
+  text-transform: capitalize;
+}
 .username,
 .pvalue {
   font-weight: 500;

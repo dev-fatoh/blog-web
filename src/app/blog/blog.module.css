@@ -1,18 +1,24 @@
 .container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 4rem;
+}
+.header {
+  margin: 2.5rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
 }
-.post {
-  width: 30%;
+.title {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--text);
 }
-@media screen and (max-width: 1280px) {
-  .post {
-    width: 45%;
-  }
-}
-@media screen and (max-width: 768px) {
-  .post {
-    width: 100%;
-  }
+.subtitle {
+  margin: 0;
+  font-size: 1.7rem;
+  color: var(--muted, #9aa0a6);
 }

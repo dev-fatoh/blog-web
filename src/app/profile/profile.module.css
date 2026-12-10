@@ -8,12 +8,20 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-around;
   gap: 3rem;
   padding: 3rem;
   background-color: var(--card-bg);
   border: 1px solid var(--border);
   box-shadow: 0 2rem 4rem var(--shadow);
+}
+.about {
+  max-width: 400px;
+  justify-self: flext-end;
+  font-size: 1.6rem;
+  line-height: 1.7;
 }
 
 .info {
@@ -31,6 +39,9 @@
 
 .email {
   color: var(--text-soft);
+}
+.jobTitle {
+  margin: 1rem;
 }
 
 .meta {
@@ -58,30 +69,21 @@
   margin-top: 0.8rem;
 }
 
-.posts {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-.postsTitle {
-  font-size: 2.4rem;
-}
-
-.empty {
-  color: var(--text-soft);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 2rem;
-}
-
 @media (max-width: 768px) {
   .header {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 2rem;
+    align-items: center;
+    gap: 3rem;
+  }
+  .info {
+    align-items: center;
+    text-align: center;
+  }
+  .jobTitle {
+    text-align: center;
+    line-height: 1.8;
+  }
+  .about {
+    display: none;
   }
 }

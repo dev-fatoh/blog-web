@@ -7,6 +7,7 @@ import { LinksType } from "@/types/type";
 import { Sun, Moon, Menu, X } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
+import Image from "next/image";
 
 const baseLinks: LinksType[] = [
   { title: "Home page", path: "/" },
@@ -30,6 +31,8 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const imagFullBack = user?.img ?? "/noavatar.png";
 
   // Hide auth links until the session is known (prevents flicker).
   const links: LinksType[] = !loading
@@ -103,9 +106,18 @@ export default function Navbar() {
   );
 
   const userBadge = user && (
-    <span className={styles.userName} title={user.email}>
-      {user.name}
-    </span>
+    <div className={styles.userBadge}>
+      <span className={styles.userName} title={user.email}>
+        {user.name}
+      </span>
+      <Image
+        className={styles.avatar}
+        src={imagFullBack}
+        alt="user avatar"
+        width={20}
+        height={20}
+      />
+    </div>
   );
 
   return (
@@ -157,7 +169,9 @@ export default function Navbar() {
             </button>
           </div>
           {links.map((link: LinksType) => (
+            <button key={link.title} onClick={()=>setOpen(false)} style={{background:"transparent",border:"none",display:"block"}}>
             <Links path={link.path} title={link.title} key={link.title} />
+            </button>
           ))}
           {!loading && user && logoutButton}
         </div>

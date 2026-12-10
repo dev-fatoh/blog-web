@@ -1,4 +1,3 @@
-import { User } from "@/entities/User";
 import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -11,11 +10,20 @@ export async function GET() {
     return NextResponse.json({ user: null });
   }
 
-  await getDb();
-  const user = await User.findOne({ where: { id: userId } });
+  const db = await getDb();
+  const user = await db
+    .getRepository("User")
+    .findOne({ where: { id: userId } });
   if (!user) {
     return NextResponse.json({ user: null });
   }
 
-  return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } });
+  return NextResponse.json({
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      img: user.photoUrl,
+    },
+  });
 }

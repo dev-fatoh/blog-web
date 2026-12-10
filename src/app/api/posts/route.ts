@@ -1,4 +1,3 @@
-import { Post } from "@/entities/Post";
 import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -6,8 +5,8 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  await getDb();
-  const posts = await Post.find();
+ const db= await getDb();
+  const posts = await db.getRepository("Post").find();
   return NextResponse.json(posts);
 }
 

@@ -1,19 +1,11 @@
 .postContainer {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+  gap: 2rem;
 }
 .header {
-  color: red;
-  font-size: 30px;
+  color: var(--text);
+  font-size: 2.4rem;
   margin-bottom: 20px;
-}
-@media screen and (max-width: 1280px) {
-  .post {
-    width: 45%;
-  }
-}
-@media screen and (max-width: 768px) {
-  .post {
-    width: 100%;
-  }
+  text-wrap: balance;
 }

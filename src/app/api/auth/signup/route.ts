@@ -14,7 +14,10 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
   }
 
   const { name, email, password } = (body ?? {}) as {
@@ -24,14 +27,21 @@ export async function POST(request: Request) {
   };
 
   const cleanName = typeof name === "string" ? name.trim() : "";
-  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const cleanEmail =
+    typeof email === "string" ? email.trim().toLowerCase() : "";
   const cleanPassword = typeof password === "string" ? password : "";
 
   if (cleanName.length < 2) {
-    return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please enter your name." },
+      { status: 400 },
+    );
   }
   if (!EMAIL_REGEX.test(cleanEmail)) {
-    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please enter a valid email address." },
+      { status: 400 },
+    );
   }
   if (cleanPassword.length < 8) {
     return NextResponse.json(
@@ -44,7 +54,7 @@ export async function POST(request: Request) {
 
   // Core requirement: if the account already exists, signal the client to redirect.
 
-  const existing = await db.getRepository("User").findOne({ where: { email: cleanEmail } });
+  const existing = await User.findOne({ where: { email: cleanEmail } });
   if (existing) {
     return NextResponse.json(
       { error: "An account with this email already exists.", exists: true },

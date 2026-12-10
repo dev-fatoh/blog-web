@@ -1,4 +1,3 @@
-import { User } from "@/entities/User";
 import { getDb } from "@/lib/data-source";
 import { verifyPassword } from "@/lib/password";
 import { setSession } from "@/lib/session";
@@ -13,7 +12,10 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
   }
 
   const { email, password } = (body ?? {}) as {
@@ -21,7 +23,8 @@ export async function POST(request: Request) {
     password?: unknown;
   };
 
-  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const cleanEmail =
+    typeof email === "string" ? email.trim().toLowerCase() : "";
   const cleanPassword = typeof password === "string" ? password : "";
 
   if (!EMAIL_REGEX.test(cleanEmail) || cleanPassword.length === 0) {
@@ -31,11 +34,17 @@ export async function POST(request: Request) {
     );
   }
 
-  await getDb();
+  const db = await getDb();
 
-  const user = await User.findOne({ where: { email: cleanEmail } });
+  const user = await db
+    .getRepository("User")
+    .findOne({ where: { email: cleanEmail } });
   // Generic message avoids leaking which accounts exist.
-  if (!user || !user.password || !verifyPassword(cleanPassword, user.password)) {
+  if (
+    !user ||
+    !user.password ||
+    !verifyPassword(cleanPassword, user.password)
+  ) {
     return NextResponse.json(
       { error: "Incorrect email or password." },
       { status: 401 },

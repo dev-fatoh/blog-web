@@ -1,5 +1,12 @@
-import "reflect-metadata"
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, BaseEntity, type Relation } from "typeorm";
+import "reflect-metadata";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  BaseEntity,
+  type Relation,
+} from "typeorm";
 import { OneToMany } from "typeorm";
 import { Post } from "./Post";
 @Entity()
@@ -7,10 +14,10 @@ export class User extends BaseEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({type:"text"})
+  @Column({ type: "text" })
   name: string;
 
-  @Column({type:"text", unique: true })
+  @Column({ type: "text", unique: true })
   email: string;
 
   @Column({ type: "varchar", nullable: true })
@@ -19,7 +26,7 @@ export class User extends BaseEntity {
   @Column({ type: "varchar", nullable: true })
   photoUrl: string;
 
-  @CreateDateColumn({type:"timestamp"})
+  @CreateDateColumn({ type: "timestamp" })
   createdAt: Date;
 
   @OneToMany(() => Post, (post) => post.author)

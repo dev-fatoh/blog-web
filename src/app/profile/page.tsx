@@ -6,7 +6,6 @@ import { getSessionUserId } from "@/lib/session";
 import { formatDate } from "@/lib/format";
 import { User } from "@/entities/User";
 import ProfileAvatar from "@/components/profileAvatar/profileAvatar";
-import UserCard from "@/components/userCard/userCard";
 import NewPostModal from "@/components/newPostModal/newPostModal";
 import styles from "./profile.module.css";
 
@@ -31,16 +30,11 @@ export default async function ProfilePage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <ProfileAvatar
-          initialUrl={user.photoUrl ?? "/noavatar.png"}
-          name={user.name}
-        />
+        <ProfileAvatar initialUrl={user.photoUrl ?? "/noavatar.png"} name={user.name} />
         <div className={styles.info}>
           <h1 className={styles.name}>{user.name}</h1>
           <p className={styles.email}>{user.email}</p>
-          <p className={styles.meta}>
-            Member since {formatDate(user.createdAt, { dateStyle: "long" })}
-          </p>
+          <p className={styles.meta}>Member since {formatDate(user.createdAt, { dateStyle: "long" })}</p>
           <p className={styles.meta}>{posts.length} posts</p>
           <Link className={styles.link} href={`/userPosts/${user.id}`}>
             View all posts
@@ -49,20 +43,15 @@ export default async function ProfilePage() {
             <NewPostModal />
           </div>
         </div>
+        <div className={styles.about}>
+          <h2 className={styles.jobTitle}>Web Design , Art Direction, UI/UX</h2>
+          <p>
+            Lorem, ipsum dolor sit amet consectetur adipisicing elit. ipsam facere aspernatur obcaecati earum
+            quas totam aliquid, consequatur, nesciunt est tenetur harum. Minima, ducimus dolorum. Mollitia,
+            explicabo ad?
+          </p>
+        </div>
       </header>
-
-      <section className={styles.posts}>
-        <h2 className={styles.postsTitle}>Recent posts</h2>
-        {posts.length === 0 ? (
-          <p className={styles.empty}>You have not published any posts yet.</p>
-        ) : (
-          <div className={styles.grid}>
-            {posts.slice(0, 6).map((post) => (
-              <UserCard key={post.id} post={post} />
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }

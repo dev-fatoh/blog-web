@@ -3,12 +3,12 @@
   color: var(--text);
   padding: 5px 10px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 @media screen and (max-width:765px){
   .link {
-    font-size: 2rem;
+    font-size: 1.3rem;
     padding: 1em;
     min-width: 6rem;
 
