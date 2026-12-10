@@ -54,7 +54,9 @@ export async function POST(request: Request) {
 
   // Core requirement: if the account already exists, signal the client to redirect.
 
-  const existing = await User.findOne({ where: { email: cleanEmail } });
+  const existing = await db
+    .getRepository("User")
+    .findOne({ where: { email: cleanEmail } });
   if (existing) {
     return NextResponse.json(
       { error: "An account with this email already exists.", exists: true },

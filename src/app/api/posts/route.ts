@@ -5,8 +5,10 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
- const db= await getDb();
-  const posts = await db.getRepository("Post").find();
+  const db = await getDb();
+  const posts = await db
+    .getRepository("Post")
+    .find({ take: 10, order: { id: "asc" } });
   return NextResponse.json(posts);
 }
 
@@ -30,10 +32,16 @@ export async function POST(request: Request) {
       : null;
 
   if (title.length < 2) {
-    return NextResponse.json({ error: "Please enter a title." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please enter a title." },
+      { status: 400 },
+    );
   }
   if (content.length < 1) {
-    return NextResponse.json({ error: "Please enter some content." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please enter some content." },
+      { status: 400 },
+    );
   }
 
   const db = await getDb();
@@ -48,7 +56,12 @@ export async function POST(request: Request) {
   await repo.save(post);
 
   return NextResponse.json(
-    { id: post.id, title: post.title, content: post.content, photoUrl: post.photoUrl },
+    {
+      id: post.id,
+      title: post.title,
+      content: post.content,
+      photoUrl: post.photoUrl,
+    },
     { status: 201 },
   );
 }

@@ -9,16 +9,29 @@ import { notFound } from "next/navigation";
 import { User } from "@/entities/User";
 import { MessageCircle } from "lucide-react";
 
-export default async function PostCard({ post, commentCount }: { post: Post; commentCount: number }) {
+export default async function PostCard({
+  post,
+  commentCount,
+}: {
+  post: Post;
+  commentCount: number;
+}) {
   const db = await getDb();
 
-  const user = (await db.getRepository("User").findOne({ where: { id: post.authorId } })) as User;
-  if (!user) return notFound();
+  const user = (await db
+    .getRepository("User")
+    .findOne({ where: { id: post.authorId } })) as User;
+  if (!user) return null;
   return (
     <div className={styles.container}>
       <div className={styles.top}>
         <div className={styles.imgContainer}>
-          <PostImage src={post.photoUrl} alt={post.title} fill className={styles.img} />
+          <PostImage
+            src={post.photoUrl}
+            alt={post.title}
+            fill
+            className={styles.img}
+          />
         </div>
       </div>
       <div className={styles.bottom}>
