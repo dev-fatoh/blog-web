@@ -98,7 +98,7 @@ export default async function SinglePost({
             </h2>
             <CommentForm postId={postId} />
           </div>
-          {userId ? (
+          {comments.length > 0 && (
             <ul className={styles.commentList}>
               {comments.map((comment) => (
                 <li key={comment.id} className={styles.comment}>
@@ -123,8 +123,9 @@ export default async function SinglePost({
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className={styles.commentLogin}>Log in to comment.</p>
+          )}
+          {!userId && (
+            <p className={styles.commentLogin}>Log in to write a comment.</p>
           )}
         </section>
         <Link className={styles.link} href={`/userPosts/${author?.id}`}>

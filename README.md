@@ -200,8 +200,8 @@ npm run migration:run    # apply migrations
 
 ## Notes & Limitations
 
-- **Session cookie is not signed** — it stores the raw user id and is forgeable. Hiding UI is UX only; always authorize on the server. Signing/encrypting the cookie is the recommended hardening step.
+- **Session cookie** is HMAC-signed (see `src/lib/session.ts`). Hiding UI is UX only; always authorize on the server.
 - **Uploads** are written to `public/uploads` (fine for local Node hosting). On serverless/edge (e.g. Vercel) the filesystem is read-only — use object storage (S3, etc.) and store that URL instead.
-- **Stale script**: `npm run lint` uses `next lint`, which Next 16 removed (use `npx eslint .`).
+- **Lint script**: `npm run lint` runs `eslint .` (Next 16 removed `next lint`).
 - **Performance**: `PostCard` fetches each post's author individually (N+1) on the blog list; consider a join/eager load at scale.
 - `docs/authjs.md` is a standalone Auth.js reference and is not used by this project.

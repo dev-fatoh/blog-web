@@ -20,7 +20,6 @@ export const AppDataSource =
     entities: [User, Post,PostLike,Comments], // import classes directly, not glob paths
     synchronize: false, // use migrations; true only for quick local prototyping
     logging: process.env.NODE_ENV === "development",
-    extra: { connectionLimit: 10 },
   });
 
 if (process.env.NODE_ENV !== "production")
