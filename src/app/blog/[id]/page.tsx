@@ -92,37 +92,37 @@ export default async function SinglePost({
         </div>
         <div className={styles.content}>{content}</div>
         <section className={styles.comments}>
-          <h2 className={styles.commentsTitle}>Comments ({comments.length})</h2>
+          <div className={styles.commentHeader}>
+            <h2 className={styles.commentsTitle}>
+              Comments ({comments.length})
+            </h2>
+            <CommentForm postId={postId} />
+          </div>
           {userId ? (
-            <CommentForm postId={postId}>
-              <ul className={styles.commentList}>
-                {comments.map((comment) => (
-                  <li key={comment.id} className={styles.comment}>
-                    <div className={styles.commentHead}>
-                      <div className={styles.commentInfo}>
-                        <Image
-                          className={styles.commentAuthorPhoto}
-                          src={comment.user.photoUrl}
-                          alt={comment.user.name}
-                          width={10}
-                          height={10}
-                        />
-
-                        <span className={styles.commentAuthor}>
-                          {comment.user.name}
-                        </span>
-                      </div>
-                      <time className={styles.commentDate}>
-                        {new Date(comment.createdAt).toLocaleDateString(
-                          "en-GB",
-                        )}
-                      </time>
+            <ul className={styles.commentList}>
+              {comments.map((comment) => (
+                <li key={comment.id} className={styles.comment}>
+                  <div className={styles.commentHead}>
+                    <div className={styles.commentInfo}>
+                      <Image
+                        className={styles.commentAuthorPhoto}
+                        src={comment.user.photoUrl}
+                        alt={comment.user.name}
+                        width={10}
+                        height={10}
+                      />
+                      <span className={styles.commentAuthor}>
+                        {comment.user.name}
+                      </span>
                     </div>
-                    <p className={styles.commentBody}>{comment.body}</p>
-                  </li>
-                ))}
-              </ul>
-            </CommentForm>
+                    <time className={styles.commentDate}>
+                      {new Date(comment.createdAt).toLocaleDateString("en-GB")}
+                    </time>
+                  </div>
+                  <p className={styles.commentBody}>{comment.body}</p>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className={styles.commentLogin}>Log in to comment.</p>
           )}

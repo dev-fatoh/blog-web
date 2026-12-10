@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  serverExternalPackages: ["typeorm", "mysql2"],
+  serverExternalPackages: ["typeorm", "pg"],
 
   images: {
     remotePatterns: [
@@ -18,12 +18,11 @@ const nextConfig: NextConfig = {
         hostname: "picsum.photos",
         port: "",
       },
-{
+      {
         protocol: "https",
         hostname: "images.unsplash.com",
         port: "",
       },
-
     ],
   },
 };

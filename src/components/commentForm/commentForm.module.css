@@ -1,12 +1,13 @@
 .formModel {
-  position: absolute;
+  position: fixed;
   padding: 2rem;
   border-radius: 0.7rem;
   background-color: var(--bg);
-  top: 0;
+  top: 4rem;
   right: 0;
   transform: translate(-50%, 50%);
   width: 50vw;
+  height: min-content;
   box-shadow: 2px 5px 20px rgba(0, 0, 0, 0.4);
   z-index: 1000;
 }
@@ -52,10 +53,7 @@
   border: none;
   border-radius: 6px;
   background: none;
-}
-
-.submit:hover:not(:disabled) {
-  background: var(--btn-hover);
+  cursor: pointer;
 }
 
 .submit:disabled {
@@ -74,4 +72,21 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  cursor: pointer;
+}
+.commentOpen {
+  font-size: 1.4rem;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+@media screen and (max-width: 768px) {
+  .formModel {
+    width: 90%;
+    right: 5%;
+    transform: none;
+  }
 }

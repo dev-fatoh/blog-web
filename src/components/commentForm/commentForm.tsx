@@ -3,13 +3,7 @@ import { type FormEvent, ReactNode, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./commentForm.module.css";
 import { MessageCircle } from "lucide-react";
-export default function CommentForm({
-  postId,
-  children,
-}: {
-  postId: number;
-  children: ReactNode;
-}) {
+export default function CommentForm({ postId }: { postId: number }) {
   const router = useRouter();
   const [body, setBody] = useState("");
   const [open, setOpen] = useState(false);
@@ -42,7 +36,6 @@ export default function CommentForm({
     <div className={styles.formContainer}>
       {open && (
         <div className={styles.formModel} role="dialog">
-          {children}
           <form onSubmit={handleSubmit} className={styles.form}>
             <textarea
               value={body}
@@ -62,7 +55,7 @@ export default function CommentForm({
           </button>
         </div>
       )}
-      <button onClick={() => setOpen(!open)}>
+      <button className={styles.commentOpen} onClick={() => setOpen(!open)}>
         <MessageCircle size={18}></MessageCircle>
       </button>
     </div>

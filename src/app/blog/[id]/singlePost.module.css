@@ -48,12 +48,18 @@
   text-decoration: underline;
   font-size: 1.2rem;
   font-weight: bold;
+  margin-bottom: 2rem;
 }
 
 .comments {
   margin-top: 3rem;
   padding-top: 2rem;
   border-top: 1px solid var(--border);
+}
+.commentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .commentsTitle {
@@ -72,7 +78,8 @@
   background: var(--card-bg);
   padding: 0;
   list-style: none;
-  width: 90%;
+  height: 15rem;
+  overflow: scroll;
 }
 
 .comment {
@@ -123,5 +130,8 @@
 
   .details {
     flex-direction: column;
+  }
+  .comments {
+    width: 100%;
   }
 }
