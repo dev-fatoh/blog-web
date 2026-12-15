@@ -1,0 +1,429 @@
+From 8ccc29a8f4b5fbb2b8add8f56889343359ebd004 Mon Sep 17 00:00:00 2001
+From: Instinct Agent <agent@example.com>
+Date: Tue, 15 Dec 2026 16:26:46 +0200
+Subject: [PATCH] fix(db): stop depending on class names TypeORM cannot keep in
+ production
+
+`next build` + `next start` returned 500 on every database route with
+EntityMetadataNotFoundError: No metadata for "Post".
+
+Two different problems, both from the webpack server minifier renaming the
+entity classes:
+
+1. Repositories were looked up by string ("Post", "User", "Comments",
+   "PostLike"). TypeORM matches a string against the entity name or table
+   name, and in the production bundle the classes are called "j", "i", "k",
+   so nothing matched. ("Comments" was already broken in dev: its entity
+   name is "comments", so the lookup "Comments" matched nothing there
+   either.) Repositories are now looked up by the imported class.
+
+2. Every save() failed with TypeORMError: Cyclic dependency: "j". TypeORM
+   orders inserts and updates by class name, and in the production bundle
+   Post and User were both minified to "j", which it reads as a cycle.
+   next.config.ts sets experimental.serverMinification: false so server
+   class names stay stable. Client code is still minified.
+
+The entities also declare their table names explicitly now (@Entity("user"),
+@Entity("post"), @Entity("post_like"); comments already had it), so entity
+identity does not rest on the class name. No schema change: migration:generate
+reports no drift after this commit.
+
+Post.photoUrl is typed string | null to match the nullable column. The
+class-based repositories gave tsc the types it needed to catch that the old
+`getRepository("Post")` returned `any` and hid it.
+
+Verified on a fresh Postgres 16 database: migration:run, then build and
+start, then signup, login, me, create post, like, unlike, comment, avatar
+upload, /blog/[id], /userPosts/[id], /api/users/[id], /api/posts?page=2.
+All 200/201, no errors in the server log.
+---
+ next.config.ts                           | 8 ++++++++
+ src/app/api/auth/login/route.ts          | 3 ++-
+ src/app/api/auth/me/route.ts             | 3 ++-
+ src/app/api/auth/signup/route.ts         | 4 ++--
+ src/app/api/posts/[id]/comments/route.ts | 6 ++++--
+ src/app/api/posts/[id]/like/route.ts     | 8 ++++----
+ src/app/api/posts/[id]/route.ts          | 2 +-
+ src/app/api/posts/route.ts               | 3 ++-
+ src/app/api/profile/avatar/route.ts      | 2 +-
+ src/app/api/users/[id]/route.ts          | 2 +-
+ src/app/blog/[id]/page.tsx               | 8 +++++---
+ src/app/profile/page.tsx                 | 2 +-
+ src/app/userPosts/[id]/page.tsx          | 3 ++-
+ src/entities/Post.ts                     | 4 ++--
+ src/entities/PostLike.ts                 | 2 +-
+ src/entities/User.ts                     | 2 +-
+ src/lib/comments.ts                      | 3 ++-
+ src/lib/posts.server.ts                  | 9 ++++++---
+ 18 files changed, 47 insertions(+), 27 deletions(-)
+
+diff --git a/next.config.ts b/next.config.ts
+index 554b6e9..66f3e4a 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
+   /* config options here */
+   serverExternalPackages: ["typeorm", "pg"],
+ 
++  experimental: {
++    // TypeORM identifies entities by class name at runtime (metadata.targetName,
++    // used by its insert/update ordering). The webpack server minifier renames
++    // classes, which can give two entities the same name ("Cyclic dependency")
++    // and breaks name-based lookups. Keep server class names stable.
++    serverMinification: false,
++  },
++
+   images: {
+     remotePatterns: [
+       {
+diff --git a/src/app/api/auth/login/route.ts b/src/app/api/auth/login/route.ts
+index a406b54..91a88c5 100644
+--- a/src/app/api/auth/login/route.ts
++++ b/src/app/api/auth/login/route.ts
+@@ -1,3 +1,4 @@
++import { User } from "@/entities/User";
+ import { getDb } from "@/lib/data-source";
+ import { verifyPassword } from "@/lib/password";
+ import { setSession } from "@/lib/session";
+@@ -37,7 +38,7 @@ export async function POST(request: Request) {
+   const db = await getDb();
+ 
+   const user = await db
+-    .getRepository("User")
++    .getRepository(User)
+     .findOne({ where: { email: cleanEmail } });
+   // Generic message avoids leaking which accounts exist.
+   if (
+diff --git a/src/app/api/auth/me/route.ts b/src/app/api/auth/me/route.ts
+index 9623716..d62056d 100644
+--- a/src/app/api/auth/me/route.ts
++++ b/src/app/api/auth/me/route.ts
+@@ -1,3 +1,4 @@
++import { User } from "@/entities/User";
+ import { getDb } from "@/lib/data-source";
+ import { getSessionUserId } from "@/lib/session";
+ import { NextResponse } from "next/server";
+@@ -12,7 +13,7 @@ export async function GET() {
+ 
+   const db = await getDb();
+   const user = await db
+-    .getRepository("User")
++    .getRepository(User)
+     .findOne({ where: { id: userId } });
+   if (!user) {
+     return NextResponse.json({ user: null });
+diff --git a/src/app/api/auth/signup/route.ts b/src/app/api/auth/signup/route.ts
+index b1930be..1f061de 100644
+--- a/src/app/api/auth/signup/route.ts
++++ b/src/app/api/auth/signup/route.ts
+@@ -55,7 +55,7 @@ export async function POST(request: Request) {
+   // Core requirement: if the account already exists, signal the client to redirect.
+ 
+   const existing = await db
+-    .getRepository("User")
++    .getRepository(User)
+     .findOne({ where: { email: cleanEmail } });
+   if (existing) {
+     return NextResponse.json(
+@@ -68,7 +68,7 @@ export async function POST(request: Request) {
+   user.name = cleanName;
+   user.email = cleanEmail;
+   user.password = hashPassword(cleanPassword);
+-  await db.getRepository("User").save(user);
++  await db.getRepository(User).save(user);
+ 
+   await setSession(user.id);
+ 
+diff --git a/src/app/api/posts/[id]/comments/route.ts b/src/app/api/posts/[id]/comments/route.ts
+index 22f7a72..ec38df7 100644
+--- a/src/app/api/posts/[id]/comments/route.ts
++++ b/src/app/api/posts/[id]/comments/route.ts
+@@ -1,3 +1,5 @@
++import { Post } from "@/entities/Post";
++import { Comments } from "@/entities/Comments";
+ import { getDb } from "@/lib/data-source";
+ import { getSessionUserId } from "@/lib/session";
+ import { NextResponse } from "next/server";
+@@ -29,12 +31,12 @@ export async function POST(
+ 
+   const db = await getDb();
+   const post = await db
+-    .getRepository("Post")
++    .getRepository(Post)
+     .findOne({ where: { id: postId } });
+   if (!post)
+     return NextResponse.json({ error: "Post Not Found" }, { status: 404 });
+ 
+-  const repo = db.getRepository("Comments");
++  const repo = db.getRepository(Comments);
+   await repo.save(repo.create({ body, postId, userId }));
+ 
+   return NextResponse.json({ ok: true }, { status: 201 });
+diff --git a/src/app/api/posts/[id]/like/route.ts b/src/app/api/posts/[id]/like/route.ts
+index 07ab20a..b8c4acf 100644
+--- a/src/app/api/posts/[id]/like/route.ts
++++ b/src/app/api/posts/[id]/like/route.ts
+@@ -23,23 +23,23 @@ export async function POST(
+   }
+ 
+   const db = await getDb();
+-  const post = await db.getRepository("Post").findOne({ where: { id: postId } });
++  const post = await db.getRepository(Post).findOne({ where: { id: postId } });
+   if (!post) {
+     return NextResponse.json({ error: "Post not found." }, { status: 404 });
+   }
+ 
+   // 2. One like per user: if this user already liked it, undo the like.
+-  const likeRepo = db.getRepository("PostLike");
++  const likeRepo = db.getRepository(PostLike);
+   const existing = await likeRepo.findOne({ where: { userId, postId } });
+ 
+   if (existing) {
+     await likeRepo.remove(existing);
+-    await db.getRepository("Post").decrement({ id: postId }, "likes", 1);
++    await db.getRepository(Post).decrement({ id: postId }, "likes", 1);
+     return NextResponse.json({ likes: post.likes - 1, liked: false });
+   }
+ 
+   // 3. Otherwise record the like and bump the counter.
+   await likeRepo.save(likeRepo.create({ userId, postId }));
+-  await db.getRepository("Post").increment({ id: postId }, "likes", 1);
++  await db.getRepository(Post).increment({ id: postId }, "likes", 1);
+   return NextResponse.json({ likes: post.likes + 1, liked: true });
+ }
+diff --git a/src/app/api/posts/[id]/route.ts b/src/app/api/posts/[id]/route.ts
+index a6828fe..20fadbb 100644
+--- a/src/app/api/posts/[id]/route.ts
++++ b/src/app/api/posts/[id]/route.ts
+@@ -13,7 +13,7 @@ export async function GET(
+   }
+ 
+   const db = await getDb();
+-  const post = (await db.getRepository("Post").findOne({
++  const post = (await db.getRepository(Post).findOne({
+     where: { id: postId },
+     relations: { author: true },
+   })) as Post | null;
+diff --git a/src/app/api/posts/route.ts b/src/app/api/posts/route.ts
+index 9445a10..17335c8 100644
+--- a/src/app/api/posts/route.ts
++++ b/src/app/api/posts/route.ts
+@@ -1,3 +1,4 @@
++import { Post } from "@/entities/Post";
+ import { getDb } from "@/lib/data-source";
+ import { getSessionUserId } from "@/lib/session";
+ import { NextResponse } from "next/server";
+@@ -35,7 +36,7 @@ export async function POST(request: Request) {
+   }
+ 
+   const db = await getDb();
+-  const repo = db.getRepository("Post");
++  const repo = db.getRepository(Post);
+   const post = repo.create({
+     title,
+     content,
+diff --git a/src/app/api/profile/avatar/route.ts b/src/app/api/profile/avatar/route.ts
+index 7729781..1a95345 100644
+--- a/src/app/api/profile/avatar/route.ts
++++ b/src/app/api/profile/avatar/route.ts
+@@ -42,7 +42,7 @@ export async function POST(request: Request) {
+   const photoUrl = `/uploads/${filename}`;
+ 
+   const db = await getDb();
+-  const repo = db.getRepository("User");
++  const repo = db.getRepository(User);
+   const user = (await repo.findOne({ where: { id: userId } })) as User | null;
+   if (!user) {
+     return NextResponse.json({ error: "User not found." }, { status: 404 });
+diff --git a/src/app/api/users/[id]/route.ts b/src/app/api/users/[id]/route.ts
+index 49ad69c..1a416e7 100644
+--- a/src/app/api/users/[id]/route.ts
++++ b/src/app/api/users/[id]/route.ts
+@@ -14,7 +14,7 @@ export async function GET(
+ 
+   const db = await getDb();
+   const user = await db
+-    .getRepository("User")
++    .getRepository(User)
+     .findOne({ where: { id: numericId }, relations: { posts: true } });
+   if (!user) {
+     return NextResponse.json({ error: "User not found." }, { status: 404 });
+diff --git a/src/app/blog/[id]/page.tsx b/src/app/blog/[id]/page.tsx
+index a97f35c..0d2b43d 100644
+--- a/src/app/blog/[id]/page.tsx
++++ b/src/app/blog/[id]/page.tsx
+@@ -5,6 +5,8 @@ import styles from "./singlePost.module.css";
+ import PostImage from "@/components/postImage/postImage";
+ import LikeButton from "@/components/likeButton/likeButton";
+ import { Post } from "@/entities/Post";
++import { PostLike } from "@/entities/PostLike";
++import { Comments } from "@/entities/Comments";
+ import { getDb } from "@/lib/data-source";
+ import Link from "next/link";
+ import { getSessionUserId } from "@/lib/session";
+@@ -18,7 +20,7 @@ const getPost = cache(async (id: string): Promise<Post | null> => {
+   if (!Number.isInteger(numericId) || numericId <= 0) return null;
+ 
+   const db = await getDb();
+-  const post = (await db.getRepository("Post").findOne({
++  const post = (await db.getRepository(Post).findOne({
+     where: { id: numericId },
+     relations: { author: true },
+   })) as Post | null;
+@@ -60,7 +62,7 @@ export default async function SinglePost({
+   } = post;
+   const db = await getDb();
+ 
+-  const comments = await db.getRepository("Comments").find({
++  const comments = await db.getRepository(Comments).find({
+     where: { postId },
+     relations: { user: true },
+     order: { createdAt: "desc" },
+@@ -70,7 +72,7 @@ export default async function SinglePost({
+   let initialLiked = false;
+   if (userId) {
+     const db = await getDb();
+-    initialLiked = !!(await db.getRepository("PostLike").findOne({
++    initialLiked = !!(await db.getRepository(PostLike).findOne({
+       where: { userId, postId },
+     }));
+   }
+diff --git a/src/app/profile/page.tsx b/src/app/profile/page.tsx
+index bc8d940..0ffd7cc 100644
+--- a/src/app/profile/page.tsx
++++ b/src/app/profile/page.tsx
+@@ -19,7 +19,7 @@ export default async function ProfilePage() {
+   if (!userId) redirect("/login");
+ 
+   const db = await getDb();
+-  const user = (await db.getRepository("User").findOne({
++  const user = (await db.getRepository(User).findOne({
+     where: { id: userId },
+     relations: { posts: true },
+   })) as User | null;
+diff --git a/src/app/userPosts/[id]/page.tsx b/src/app/userPosts/[id]/page.tsx
+index 1c3333d..9e99838 100644
+--- a/src/app/userPosts/[id]/page.tsx
++++ b/src/app/userPosts/[id]/page.tsx
+@@ -1,6 +1,7 @@
+ import PostCard from "@/components/postCard/postCard";
+ import styles from "./userPosts.module.css";
+ import { Post } from "@/entities/Post";
++import { User } from "@/entities/User";
+ import { getDb } from "@/lib/data-source";
+ import { getCommentCounts } from "@/lib/comments";
+ import type { PostDTO } from "@/types/type";
+@@ -10,7 +11,7 @@ export default async function userPosts({ params }: { params: Promise<{ id: stri
+   const { id } = await params;
+ 
+   const user = await db
+-    .getRepository("User")
++    .getRepository(User)
+     .findOne({ where: { id: Number(id) }, relations: { posts: true } });
+ 
+   if (!user) return <p>posts Not Founds</p>;
+diff --git a/src/entities/Post.ts b/src/entities/Post.ts
+index 3789d62..7778086 100644
+--- a/src/entities/Post.ts
++++ b/src/entities/Post.ts
+@@ -11,7 +11,7 @@ import {
+   type Relation,
+ } from "typeorm";
+ import { User } from "./User";
+-@Entity()
++@Entity("post")
+ export class Post extends BaseEntity {
+   @PrimaryGeneratedColumn()
+   id: number;
+@@ -23,7 +23,7 @@ export class Post extends BaseEntity {
+   content: string;
+ 
+   @Column({ type: "varchar", nullable: true })
+-  photoUrl: string;
++  photoUrl: string | null;
+ 
+   @Column({ type: "integer" })
+   authorId: number;
+diff --git a/src/entities/PostLike.ts b/src/entities/PostLike.ts
+index f50dac6..dc33feb 100644
+--- a/src/entities/PostLike.ts
++++ b/src/entities/PostLike.ts
+@@ -6,7 +6,7 @@ import {
+   BaseEntity,
+ } from "typeorm";
+ 
+-@Entity()
++@Entity("post_like")
+ @Unique(["userId", "postId"]) // one like per user per post, enforced by the DB
+ export class PostLike extends BaseEntity {
+   @PrimaryGeneratedColumn()
+diff --git a/src/entities/User.ts b/src/entities/User.ts
+index 00a165d..10d22a7 100644
+--- a/src/entities/User.ts
++++ b/src/entities/User.ts
+@@ -9,7 +9,7 @@ import {
+ } from "typeorm";
+ import { OneToMany } from "typeorm";
+ import { Post } from "./Post";
+-@Entity()
++@Entity("user")
+ export class User extends BaseEntity {
+   @PrimaryGeneratedColumn()
+   id: number;
+diff --git a/src/lib/comments.ts b/src/lib/comments.ts
+index 4d6fd10..5740457 100644
+--- a/src/lib/comments.ts
++++ b/src/lib/comments.ts
+@@ -1,4 +1,5 @@
+ import "server-only";
++import { Comments } from "@/entities/Comments";
+ import { getDb } from "./data-source";
+ 
+ export async function getCommentCounts(postIds: number[]): Promise<Map<number, number>> {
+@@ -6,7 +7,7 @@ export async function getCommentCounts(postIds: number[]): Promise<Map<number, n
+   const db = await getDb();
+ 
+   const rows = await db
+-    .getRepository("Comments")
++    .getRepository(Comments)
+     .createQueryBuilder("comment")
+     .select("comment.postId", "postId")
+     .addSelect("COUNT(*)", "count")
+diff --git a/src/lib/posts.server.ts b/src/lib/posts.server.ts
+index a9cf321..b2aaba2 100644
+--- a/src/lib/posts.server.ts
++++ b/src/lib/posts.server.ts
+@@ -1,5 +1,8 @@
+ import "server-only";
+ import { In } from "typeorm";
++import { Post } from "@/entities/Post";
++import { User } from "@/entities/User";
++import { Comments } from "@/entities/Comments";
+ import { getDb } from "@/lib/data-source";
+ import type { PostDTO } from "@/types/type";
+ 
+@@ -8,7 +11,7 @@ const PAGE_SIZE = 6;
+ export async function getPostsPage(page: number) {
+   const db = await getDb();
+ 
+-  const [posts, total] = await db.getRepository("Post").findAndCount({
++  const [posts, total] = await db.getRepository(Post).findAndCount({
+     order: { createdAt: "DESC" },
+     skip: (page - 1) * PAGE_SIZE,
+     take: PAGE_SIZE,
+@@ -18,10 +21,10 @@ export async function getPostsPage(page: number) {
+   const authorIds = [...new Set(posts.map((p) => p.authorId))];
+ 
+   const [authors, countRows] = await Promise.all([
+-    authorIds.length ? db.getRepository("User").findBy({ id: In(authorIds) }) : [],
++    authorIds.length ? db.getRepository(User).findBy({ id: In(authorIds) }) : [],
+     postIds.length
+       ? db
+-          .getRepository("Comments")
++          .getRepository(Comments)
+           .createQueryBuilder("c")
+           .select("c.postId", "postId")
+           .addSelect("COUNT(*)", "count")
+-- 
+2.34.1
+

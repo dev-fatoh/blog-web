@@ -1,0 +1,434 @@
+From e4c425fa3d8fe905c25e3e5753c3cfcbd0b9b0e6 Mon Sep 17 00:00:00 2001
+From: Instinct <agent@instinct.local>
+Date: Tue, 15 Dec 2026 16:17:16 +0200
+Subject: [PATCH 1/2] chore(db): squash the six migrations into one that runs
+ on an empty database
+
+The old chain could not run on a fresh database: migration 1796416573106
+drops the index idx_post_title_author, which no earlier migration created.
+Two more migrations then added and removed that same index.
+
+The squashed migration creates user, post, post_like and comments with
+their foreign keys, matching the current entities exactly (a
+migration:generate right after running it reports no schema changes).
+
+The class name is kept as Init1796414206980 so a database that already ran
+the old set (a local dev DB) treats it as applied instead of re-creating
+tables.
+
+Also: migration:generate now writes src/migrations/Migration, so new
+migrations stop being all called Init.
+---
+ README.md                            |  2 ++
+ package.json                         |  2 +-
+ src/migrations/1796414206980-Init.ts | 24 ++++++++++++++++++++++--
+ src/migrations/1796416573106-Init.ts | 14 --------------
+ src/migrations/1796417026670-Init.ts | 14 --------------
+ src/migrations/1796760319639-Init.ts | 18 ------------------
+ src/migrations/1796938146392-Init.ts | 14 --------------
+ src/migrations/1797308822358-Init.ts | 14 --------------
+ 8 files changed, 25 insertions(+), 77 deletions(-)
+ delete mode 100644 src/migrations/1796416573106-Init.ts
+ delete mode 100644 src/migrations/1796417026670-Init.ts
+ delete mode 100644 src/migrations/1796760319639-Init.ts
+ delete mode 100644 src/migrations/1796938146392-Init.ts
+ delete mode 100644 src/migrations/1797308822358-Init.ts
+
+diff --git a/README.md b/README.md
+index f836845..4285d9a 100644
+--- a/README.md
++++ b/README.md
+@@ -142,6 +142,8 @@ npm run migration:revert     # revert the last migration
+ 
+ A PostgreSQL database must exist before running migrations.
+ 
++The whole schema lives in one initial migration (`src/migrations/1796414206980-Init.ts`): `user`, `post`, `post_like`, `comments` plus their foreign keys. It runs clean on an empty database, so `npm run migration:run` is all a fresh install (or a new Neon database) needs.
++
+ ---
+ 
+ ## Authentication
+diff --git a/package.json b/package.json
+index 42e93d2..2db5e8a 100644
+--- a/package.json
++++ b/package.json
+@@ -9,7 +9,7 @@
+     "lint": "eslint .",
+     "lint:fix": "eslint . --fix",
+     "typeorm": "tsx ./node_modules/typeorm/cli.js -d src/lib/typeorm-cli.ts",
+-    "migration:generate": "npm run typeorm -- migration:generate src/migrations/Init",
++    "migration:generate": "npm run typeorm -- migration:generate src/migrations/Migration",
+     "migration:run": "npm run typeorm -- migration:run",
+     "migration:revert": "npm run typeorm -- migration:revert"
+   },
+diff --git a/src/migrations/1796414206980-Init.ts b/src/migrations/1796414206980-Init.ts
+index 76f6fb5..2e8e449 100644
+--- a/src/migrations/1796414206980-Init.ts
++++ b/src/migrations/1796414206980-Init.ts
+@@ -1,18 +1,38 @@
+ import { MigrationInterface, QueryRunner } from "typeorm";
+ 
++/**
++ * Single initial migration: the whole schema this app needs.
++ *
++ * Replaces the six earlier "Init" migrations, which could not run on an empty
++ * database: 1796416573106 dropped an index (idx_post_title_author) that no
++ * earlier migration had created.
++ *
++ * The class name is kept identical to the first of the old migrations on
++ * purpose. A database that already ran the old set (e.g. a local dev DB) still
++ * has this name in its "migrations" table, so it is treated as applied and the
++ * squash does not try to re-create tables that already exist.
++ */
+ export class Init1796414206980 implements MigrationInterface {
+     name = 'Init1796414206980'
+ 
+     public async up(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`CREATE TABLE "post" ("id" SERIAL NOT NULL, "title" text NOT NULL, "content" text NOT NULL, "photoUrl" character varying, "authorId" integer NOT NULL, "likes" integer NOT NULL DEFAULT '0', "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_be5fda3aac270b134ff9c21cdee" PRIMARY KEY ("id"))`);
+         await queryRunner.query(`CREATE TABLE "user" ("id" SERIAL NOT NULL, "name" text NOT NULL, "email" text NOT NULL, "password" character varying, "photoUrl" character varying, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "UQ_e12875dfb3b1d92d7d7c5377e22" UNIQUE ("email"), CONSTRAINT "PK_cace4a159ff9f2512dd42373760" PRIMARY KEY ("id"))`);
++        await queryRunner.query(`CREATE TABLE "post" ("id" SERIAL NOT NULL, "title" text NOT NULL, "content" text NOT NULL, "photoUrl" character varying, "authorId" integer NOT NULL, "likes" integer NOT NULL DEFAULT '0', "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_be5fda3aac270b134ff9c21cdee" PRIMARY KEY ("id"))`);
++        await queryRunner.query(`CREATE TABLE "post_like" ("id" SERIAL NOT NULL, "userId" integer NOT NULL, "postId" integer NOT NULL, CONSTRAINT "UQ_754a5e1d4e513c739e9c39a8d79" UNIQUE ("userId", "postId"), CONSTRAINT "PK_0e95caa8a8b56d7797569cf5dc6" PRIMARY KEY ("id"))`);
++        await queryRunner.query(`CREATE TABLE "comments" ("id" SERIAL NOT NULL, "body" text NOT NULL, "postId" integer NOT NULL, "userId" integer NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_8bf68bc960f2b69e818bdb90dcb" PRIMARY KEY ("id"))`);
+         await queryRunner.query(`ALTER TABLE "post" ADD CONSTRAINT "FK_c6fb082a3114f35d0cc27c518e0" FOREIGN KEY ("authorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
++        await queryRunner.query(`ALTER TABLE "comments" ADD CONSTRAINT "FK_e44ddaaa6d058cb4092f83ad61f" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
++        await queryRunner.query(`ALTER TABLE "comments" ADD CONSTRAINT "FK_7e8d7c49f218ebb14314fdb3749" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+     }
+ 
+     public async down(queryRunner: QueryRunner): Promise<void> {
++        await queryRunner.query(`ALTER TABLE "comments" DROP CONSTRAINT "FK_7e8d7c49f218ebb14314fdb3749"`);
++        await queryRunner.query(`ALTER TABLE "comments" DROP CONSTRAINT "FK_e44ddaaa6d058cb4092f83ad61f"`);
+         await queryRunner.query(`ALTER TABLE "post" DROP CONSTRAINT "FK_c6fb082a3114f35d0cc27c518e0"`);
+-        await queryRunner.query(`DROP TABLE "user"`);
++        await queryRunner.query(`DROP TABLE "comments"`);
++        await queryRunner.query(`DROP TABLE "post_like"`);
+         await queryRunner.query(`DROP TABLE "post"`);
++        await queryRunner.query(`DROP TABLE "user"`);
+     }
+ 
+ }
+diff --git a/src/migrations/1796416573106-Init.ts b/src/migrations/1796416573106-Init.ts
+deleted file mode 100644
+index f924d6d..0000000
+--- a/src/migrations/1796416573106-Init.ts
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import { MigrationInterface, QueryRunner } from "typeorm";
+-
+-export class Init1796416573106 implements MigrationInterface {
+-    name = 'Init1796416573106'
+-
+-    public async up(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`DROP INDEX "public"."idx_post_title_author"`);
+-    }
+-
+-    public async down(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`CREATE UNIQUE INDEX "idx_post_title_author" ON "post" ("authorId", "title") `);
+-    }
+-
+-}
+diff --git a/src/migrations/1796417026670-Init.ts b/src/migrations/1796417026670-Init.ts
+deleted file mode 100644
+index 6410add..0000000
+--- a/src/migrations/1796417026670-Init.ts
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import { MigrationInterface, QueryRunner } from "typeorm";
+-
+-export class Init1796417026670 implements MigrationInterface {
+-    name = 'Init1796417026670'
+-
+-    public async up(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`CREATE TABLE "post_like" ("id" SERIAL NOT NULL, "userId" integer NOT NULL, "postId" integer NOT NULL, CONSTRAINT "UQ_754a5e1d4e513c739e9c39a8d79" UNIQUE ("userId", "postId"), CONSTRAINT "PK_0e95caa8a8b56d7797569cf5dc6" PRIMARY KEY ("id"))`);
+-    }
+-
+-    public async down(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`DROP TABLE "post_like"`);
+-    }
+-
+-}
+diff --git a/src/migrations/1796760319639-Init.ts b/src/migrations/1796760319639-Init.ts
+deleted file mode 100644
+index c9ccd2f..0000000
+--- a/src/migrations/1796760319639-Init.ts
++++ /dev/null
+@@ -1,18 +0,0 @@
+-import { MigrationInterface, QueryRunner } from "typeorm";
+-
+-export class Init1796760319639 implements MigrationInterface {
+-    name = 'Init1796760319639'
+-
+-    public async up(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`CREATE TABLE "comments" ("id" SERIAL NOT NULL, "body" text NOT NULL, "postId" integer NOT NULL, "userId" integer NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_8bf68bc960f2b69e818bdb90dcb" PRIMARY KEY ("id"))`);
+-        await queryRunner.query(`ALTER TABLE "comments" ADD CONSTRAINT "FK_e44ddaaa6d058cb4092f83ad61f" FOREIGN KEY ("postId") REFERENCES "post"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+-        await queryRunner.query(`ALTER TABLE "comments" ADD CONSTRAINT "FK_7e8d7c49f218ebb14314fdb3749" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+-    }
+-
+-    public async down(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`ALTER TABLE "comments" DROP CONSTRAINT "FK_7e8d7c49f218ebb14314fdb3749"`);
+-        await queryRunner.query(`ALTER TABLE "comments" DROP CONSTRAINT "FK_e44ddaaa6d058cb4092f83ad61f"`);
+-        await queryRunner.query(`DROP TABLE "comments"`);
+-    }
+-
+-}
+diff --git a/src/migrations/1796938146392-Init.ts b/src/migrations/1796938146392-Init.ts
+deleted file mode 100644
+index 0e79e39..0000000
+--- a/src/migrations/1796938146392-Init.ts
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import { MigrationInterface, QueryRunner } from "typeorm";
+-
+-export class Init1796938146392 implements MigrationInterface {
+-    name = 'Init1796938146392'
+-
+-    public async up(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`CREATE UNIQUE INDEX "idx_post_title_author" ON "post" ("authorId", "title")`);
+-    }
+-
+-    public async down(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`DROP INDEX "public"."idx_post_title_author"`);
+-    }
+-
+-}
+diff --git a/src/migrations/1797308822358-Init.ts b/src/migrations/1797308822358-Init.ts
+deleted file mode 100644
+index 8b16a94..0000000
+--- a/src/migrations/1797308822358-Init.ts
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import { MigrationInterface, QueryRunner } from "typeorm";
+-
+-export class Init1797308822358 implements MigrationInterface {
+-    name = 'Init1797308822358'
+-
+-    public async up(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`DROP INDEX "public"."idx_post_title_author"`);
+-    }
+-
+-    public async down(queryRunner: QueryRunner): Promise<void> {
+-        await queryRunner.query(`CREATE UNIQUE INDEX "idx_post_title_author" ON "post" ("authorId", "title") `);
+-    }
+-
+-}
+-- 
+2.34.1
+
+
+From b9fd42425ba1a1198b2d597a0dc2282376fad401 Mon Sep 17 00:00:00 2001
+From: Instinct <agent@instinct.local>
+Date: Tue, 15 Dec 2026 16:17:18 +0200
+Subject: [PATCH 2/2] fix(blog): one request per page change, no artificial
+ delay
+
+The list waited 800ms on purpose before fetching, then called
+fetchQuery and setPage, and with staleTime at its default of 0 the
+active query refetched the page fetchQuery had just loaded: two
+requests per page change and a full-screen overlay in between.
+
+- Drop the 800ms delay and the fetchQuery round trip: onPageChange only
+  sets page, and useQuery does the single fetch.
+- staleTime 30s: going back to a page you just viewed is served from the
+  cache, no request.
+- Keep placeholderData: keepPreviousData, so the old page stays on screen
+  while the next one loads. The blocking overlay is replaced by an
+  inline "Updating to page X of Y" note plus a dimmed grid.
+- Pass the abort signal to fetch so a superseded page request is cancelled.
+- Fix "Faild to load posts" and "1 post" / "N post" wording.
+---
+ README.md                    |   2 +-
+ src/app/blog/PostsClient.tsx | 124 ++++++++++++-----------------------
+ src/lib/api.ts               |   4 +-
+ 3 files changed, 46 insertions(+), 84 deletions(-)
+
+diff --git a/README.md b/README.md
+index 4285d9a..ad9ff73 100644
+--- a/README.md
++++ b/README.md
+@@ -34,7 +34,7 @@ A full-stack blog application built with **Next.js 16 (App Router)**, **React 19
+   - Account info, post count, and a grid of recent posts.
+   - **New Post** modal to publish a post owned by the logged-in user.
+ - **Blog** — post list (`/blog`) and single-post pages (`/blog/[id]`).
+-  - **Pagination**: server-paginated via React Query (`?page=`, 6 posts per page, next-page prefetch) with a Chakra UI `Pagination` control — numbered page buttons with a highlighted active page and large Prev/Next triggers. Page changes run through an 800ms transition with a centered "Updating posts…" overlay while the new page loads.
++  - **Pagination**: server-paginated via React Query (`?page=`, 6 posts per page) with a Chakra UI `Pagination` control — numbered page buttons with a highlighted active page and large Prev/Next triggers. One request per page change: `staleTime` is 30s so a page you just viewed comes from the cache, and `placeholderData: keepPreviousData` keeps the current page on screen (dimmed, with an "Updating…" note) until the next one arrives.
+   - **Loading state**: a single centered medium spinner (`src/app/loading.tsx` + shared `PageSpinner`) covers every route transition.
+   - **Likes**: per-user toggle backed by a `PostLike` row (one like per user per post). Sign-in required; heart fills when liked.
+   - **Comments**: signed-in users comment from a modal on the single-post page; counts show on cards; newest first.
+diff --git a/src/app/blog/PostsClient.tsx b/src/app/blog/PostsClient.tsx
+index 9ceba32..227bdc0 100644
+--- a/src/app/blog/PostsClient.tsx
++++ b/src/app/blog/PostsClient.tsx
+@@ -1,80 +1,45 @@
+ "use client";
+ import styles from "./blog.module.css";
+-import { useEffect, useRef, useState } from "react";
+-import {
+-  keepPreviousData,
+-  useQuery,
+-  useQueryClient,
+-} from "@tanstack/react-query";
++import { useState } from "react";
++import { keepPreviousData, useQuery } from "@tanstack/react-query";
+ import { getPosts } from "@/lib/api";
+ import PostCard from "@/components/postCard/postCard";
+ import { PostDTO } from "@/types/type";
+ import PageSpinner from "@/components/ui/page-spinner";
+-import {
+-  Flex,
+-  HStack,
+-  Pagination,
+-  Spinner,
+-  Text,
+-  VStack,
+-} from "@chakra-ui/react";
++import { HStack, Pagination, Spinner } from "@chakra-ui/react";
+ import { ChevronLeft, ChevronRight } from "lucide-react";
+ 
+-const PAGE_TRANSITION_DELAY_MS = 800;
++// A page stays fresh for 30s: going back to a page you just viewed is served
++// from the cache instead of firing another request.
++const POSTS_STALE_TIME_MS = 30_000;
++
+ export default function PostsClient() {
+   const [page, setPage] = useState(1);
+-  const [pendingPage, setPendingPage] = useState<number | null>(null);
+-  const isTransitioning = useRef(false);
+-  const queryClient = useQueryClient();
+-  const { data, isPending, isError, isPlaceholderData } = useQuery({
++  const { data, isPending, isError, isFetching } = useQuery({
+     queryKey: ["posts", page],
+-    queryFn: () => getPosts(page),
++    queryFn: ({ signal }) => getPosts(page, signal),
++    // Keep the current page on screen while the next one loads.
+     placeholderData: keepPreviousData,
++    staleTime: POSTS_STALE_TIME_MS,
+   });
+-  const totalPages = data?.meta.totalPages;
+-  // prefetch the next page
+-  useEffect(() => {
+-    if (!isPlaceholderData && totalPages && page < totalPages) {
+-      queryClient.query({
+-        queryKey: ["posts", page + 1],
+-        queryFn: () => getPosts(page + 1),
+-      });
+-    }
+-  }, [page, totalPages, isPlaceholderData, queryClient]);
+-  const goToPage = async (nextPage: number) => {
+-    if (nextPage === page || isTransitioning.current || isPlaceholderData)
+-      return;
+-    isTransitioning.current = true;
+-    setPendingPage(nextPage);
+-    await new Promise((resolve) =>
+-      setTimeout(resolve, PAGE_TRANSITION_DELAY_MS),
+-    );
+-    try {
+-      await queryClient.fetchQuery({
+-        queryKey: ["posts", nextPage],
+-        queryFn: () => getPosts(nextPage),
+-      });
+-    } catch {
+-      // The active page query below surfaces the error once page switches.
+-    }
+-    setPage(nextPage);
+-    setPendingPage(null);
+-    isTransitioning.current = false;
+-  };
++
+   if (isPending) return <PageSpinner />;
+-  if (isError) return <p>Faild to load posts</p>;
+-  const showUpdating = pendingPage !== null;
++  if (isError) return <p>Failed to load posts</p>;
++
++  const { totalPosts, totalPages, pageSize } = data.meta;
++  const isUpdating = isFetching && !isPending;
++
+   return (
+     <>
+       <div className={styles.header}>
+         <h1 className={styles.title}>
+-          Recent posts {data.meta.totalPosts} post
++          Recent posts {totalPosts} {totalPosts === 1 ? "post" : "posts"}
+         </h1>
+         <Pagination.Root
+-          count={data.meta.totalPosts}
+-          pageSize={data.meta.pageSize}
++          count={totalPosts}
++          pageSize={pageSize}
+           page={page}
+-          onPageChange={(details) => goToPage(details.page)}
++          onPageChange={(details) => setPage(details.page)}
+         >
+           <HStack gap="2" flexWrap="wrap" justifyContent="center">
+             <Pagination.PrevTrigger
+@@ -146,33 +111,30 @@ export default function PostsClient() {
+           </HStack>
+         </Pagination.Root>
+         <p className={styles.subtitle}>Notes on frontend, Nextjs</p>
++        {isUpdating && (
++          <HStack
++            gap="2"
++            color="fg.muted"
++            fontSize="14px"
++            role="status"
++            aria-live="polite"
++          >
++            <Spinner size="sm" color="brand.solid" />
++            <span>
++              Updating to page {page} of {totalPages}…
++            </span>
++          </HStack>
++        )}
+       </div>
+ 
+-      {showUpdating && (
+-        <Flex
+-          position="fixed"
+-          inset="0"
+-          align="center"
+-          justify="center"
+-          bg="bg/60"
+-          backdropFilter="blur(3px)"
+-          zIndex="1500"
+-          role="status"
+-          aria-label="Updating posts"
+-        >
+-          <VStack gap="3">
+-            <Spinner size="lg" color="brand.solid" />
+-            <Text fontSize="18px" fontWeight="600" color="fg">
+-              Updating posts…
+-            </Text>
+-            <Text fontSize="14px" color="fg.muted">
+-              Loading page {pendingPage} of {totalPages}
+-            </Text>
+-          </VStack>
+-        </Flex>
+-      )}
+-
+-      <div className={styles.container}>
++      <div
++        className={styles.container}
++        aria-busy={isUpdating}
++        style={{
++          opacity: isUpdating ? 0.6 : 1,
++          transition: "opacity 150ms ease",
++        }}
++      >
+         {data.items.map((post: PostDTO) => (
+           <div key={post.id} className={styles.post}>
+             <PostCard post={post} />
+diff --git a/src/lib/api.ts b/src/lib/api.ts
+index d587bff..127ca2b 100644
+--- a/src/lib/api.ts
++++ b/src/lib/api.ts
+@@ -5,8 +5,8 @@ export interface PostsPage {
+   meta: { page: number; pageSize: number; totalPages: number; totalPosts: number };
+ }
+ 
+-export async function getPosts(page: number): Promise<PostsPage> {
+-  const res = await fetch(`/api/posts?page=${page}`);
++export async function getPosts(page: number, signal?: AbortSignal): Promise<PostsPage> {
++  const res = await fetch(`/api/posts?page=${page}`, { signal });
+   if (!res.ok) throw new Error("Failed to fetch posts");
+   return res.json();
+ }
+-- 
+2.34.1
+
