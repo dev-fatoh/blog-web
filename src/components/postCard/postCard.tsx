@@ -1,37 +1,17 @@
 import styles from "./postCard.module.css";
 import Link from "next/link";
 import PostImage from "../postImage/postImage";
-import { Post } from "@/entities/Post";
 import { excerpt } from "@/lib/format";
-import { getDb } from "@/lib/data-source";
 import UserInfo from "../userInfo/UserInfo";
-import { notFound } from "next/navigation";
-import { User } from "@/entities/User";
 import { MessageCircle } from "lucide-react";
+import type { PostDTO } from "@/types/type";
 
-export default async function PostCard({
-  post,
-  commentCount,
-}: {
-  post: Post;
-  commentCount: number;
-}) {
-  const db = await getDb();
-
-  const user = (await db
-    .getRepository("User")
-    .findOne({ where: { id: post.authorId } })) as User;
-  if (!user) return null;
+export default function PostCard({ post }: { post: PostDTO }) {
   return (
     <div className={styles.container}>
       <div className={styles.top}>
         <div className={styles.imgContainer}>
-          <PostImage
-            src={post.photoUrl}
-            alt={post.title}
-            fill
-            className={styles.img}
-          />
+          <PostImage src={post.photoUrl} alt={post.title} fill className={styles.img} />
         </div>
       </div>
       <div className={styles.bottom}>
@@ -39,12 +19,12 @@ export default async function PostCard({
         <div className={styles.content}>
           <p className={styles.desc}>{excerpt(post.content)}</p>
           <span className={styles.comments}>
-            {commentCount}
+            {post.commentCount}
             <MessageCircle size={15}></MessageCircle>
           </span>
         </div>
 
-        <UserInfo author={user} publishedAt={post.createdAt} />
+        <UserInfo author={post.author} publishedAt={post.createdAt} />
         <Link href={`/blog/${post.id}`} className={styles.link}>
           READ MORE
         </Link>

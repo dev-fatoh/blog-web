@@ -5,6 +5,7 @@ import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
+import Providers from "./providers";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -21,13 +22,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${roboto.className}`}>
       <body>
         <ThemeProvider>
-          <AuthProvider>
-            <div className="container">
-              <Navbar />
-              {children}
-              <Footer />
-            </div>
-          </AuthProvider>
+          <Providers>
+            <AuthProvider>
+              <div className="container">
+                <Navbar />
+                {children}
+                <Footer />
+              </div>
+            </AuthProvider>
+          </Providers>
         </ThemeProvider>
       </body>
     </html>

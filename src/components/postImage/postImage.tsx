@@ -9,7 +9,7 @@ type imageProps = {
 };
 const FALLBACK_SRC = "https://picsum.photos/seed/user1/300/300";
 const FALLBACK_ALT = "nice image";
-export default async function PostImage({
+export default function PostImage({
   src,
   alt,
   className,

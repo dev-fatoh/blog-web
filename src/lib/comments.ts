@@ -1,3 +1,4 @@
+import "server-only";
 import { getDb } from "./data-source";
 
 export async function getCommentCounts(postIds: number[]): Promise<Map<number, number>> {
