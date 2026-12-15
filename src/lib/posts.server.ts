@@ -42,14 +42,14 @@ export async function getPostsPage(page: number) {
         id: p.id,
         title: p.title,
         content: p.content,
-        photoUrl: p.photoUrl,
+        photoUrl: p.photoUrl ?? "",
         createdAt: p.createdAt.toISOString(),
         authorId: p.authorId,
-        author: { id: a.id, name: a.name, photoUrl: a.photoUrl },
+        author: { id: a.id, name: a.name, photoUrl: a.photoUrl ?? "/noavatar.png" },
         commentCount: countMap.get(p.id) ?? 0,
       },
     ];
   });
 
-  return { items, meta: { page, totalPosts: total, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) } };
+  return { items, meta: { page, pageSize: PAGE_SIZE, totalPosts: total, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) } };
 }

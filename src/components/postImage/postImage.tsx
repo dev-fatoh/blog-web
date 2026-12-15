@@ -1,6 +1,6 @@
 import Image from "next/image";
 type imageProps = {
-  src: string;
+  src?: string | null;
   alt: string;
   className?: string;
   width?: number;
@@ -17,7 +17,7 @@ export default function PostImage({
   width = 600,
   fill = false,
 }: imageProps) {
-  const imageSrc = src ?? FALLBACK_SRC;
+  const imageSrc = src?.trim() ? src : FALLBACK_SRC;
   const imageAlt = alt ?? FALLBACK_ALT;
 
   if (fill) {

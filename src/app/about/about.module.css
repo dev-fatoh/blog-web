@@ -12,10 +12,10 @@
   color: var(--btn);
 }
 .title {
-  font-size: 30px;
+  font-size: clamp(24px, 5vw, 30px);
 }
 .desc {
-  font-size: 20px;
+  font-size: clamp(16px, 3vw, 20px);
   font-weight: 300;
 }
 .boxes {
@@ -39,6 +39,12 @@
 }
 .img {
   object-fit: contain;
+}
+
+@media screen and (max-width: 1024px) {
+  .container {
+    gap: 48px;
+  }
 }
 
 @media screen and (max-width: 768px) {

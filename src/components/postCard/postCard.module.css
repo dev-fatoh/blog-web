@@ -38,7 +38,8 @@
   font-weight: 300;
   font-size: 14px;
   line-height: 1.4;
-  width: 90%;
+  flex: 1;
+  min-width: 0;
   color: grey;
 }
 .link {
@@ -52,4 +53,11 @@
   gap: 1rem;
   font-size: 1.4rem;
   align-self: flex-end;
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 480px) {
+  .imgContainer {
+    height: 200px;
+  }
 }

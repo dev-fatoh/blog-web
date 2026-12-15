@@ -2,7 +2,7 @@ import type { PostDTO } from "@/types/type";
 
 export interface PostsPage {
   items: PostDTO[];
-  meta: { page: number; totalPages: number; totalPosts: number };
+  meta: { page: number; pageSize: number; totalPages: number; totalPosts: number };
 }
 
 export async function getPosts(page: number): Promise<PostsPage> {

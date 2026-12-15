@@ -1,6 +1,6 @@
 .container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 4rem;
 }
 .header {
@@ -12,11 +12,6 @@
   gap: 2rem;
 }
 
-.pageNav {
-  display: flex;
-  gap: 12px;
-  margin: 3rem auto;
-}
 .title {
   margin: 0;
   font-size: 2.5rem;
@@ -27,4 +22,25 @@
   margin: 0;
   font-size: 1.7rem;
   color: var(--muted, #9aa0a6);
+}
+
+@media screen and (max-width: 768px) {
+  .header {
+    margin: 1.5rem 0;
+  }
+  .container {
+    gap: 3rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .title {
+    font-size: 2rem;
+  }
+  .subtitle {
+    font-size: 1.5rem;
+  }
+  .container {
+    gap: 2.4rem;
+  }
 }

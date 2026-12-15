@@ -1,0 +1,43 @@
+.container {
+  text-align: center;
+  padding: 4rem 1rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.message {
+  margin: 2rem auto;
+  max-width: 42rem;
+  text-wrap: pretty;
+}
+
+.homeLink {
+  text-decoration: underline;
+  font-size: 1.3rem;
+  white-space: nowrap;
+}
+
+.imageWrap {
+  position: relative;
+  margin-bottom: 2rem;
+}
+
+.image {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+}
+
+@media (max-width: 560px) {
+  .row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+}

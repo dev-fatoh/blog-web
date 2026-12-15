@@ -26,13 +26,13 @@ export async function GET(
     id: post.id,
     title: post.title,
     content: post.content,
-    photoUrl: post.photoUrl,
+    photoUrl: post.photoUrl ?? "",
     likes: post.likes,
     createdAt: post.createdAt,
     author: post.author && {
       id: post.author.id,
       name: post.author.name,
-      photoUrl: post.author.photoUrl,
+      photoUrl: post.author.photoUrl ?? "/noavatar.png",
     },
   });
 }

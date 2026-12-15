@@ -1,6 +1,6 @@
 # Creative Thought Agency — Blog App
 
-A full-stack blog application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **PostgreSQL via TypeORM**. It includes cookie-based authentication, user profiles with image upload, likes, comments, post search, and a responsive dark/light themeable UI.
+A full-stack blog application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **PostgreSQL via TypeORM**, **Chakra UI v3**, and **TanStack Query**. It includes cookie-based authentication, user profiles with image upload, likes, comments, paginated post listing, and a responsive dark/light themeable UI.
 
 ---
 
@@ -34,12 +34,13 @@ A full-stack blog application built with **Next.js 16 (App Router)**, **React 19
   - Account info, post count, and a grid of recent posts.
   - **New Post** modal to publish a post owned by the logged-in user.
 - **Blog** — post list (`/blog`) and single-post pages (`/blog/[id]`).
-  - **Search** (`PostSearch`): debounced, reflected in the `?q=` query param; matches title/content (case-insensitive).
+  - **Pagination**: server-paginated via React Query (`?page=`, 6 posts per page, next-page prefetch) with a Chakra UI `Pagination` control — numbered page buttons with a highlighted active page and large Prev/Next triggers. Page changes run through an 800ms transition with a centered "Updating posts…" overlay while the new page loads.
+  - **Loading state**: a single centered medium spinner (`src/app/loading.tsx` + shared `PageSpinner`) covers every route transition.
   - **Likes**: per-user toggle backed by a `PostLike` row (one like per user per post). Sign-in required; heart fills when liked.
   - **Comments**: signed-in users comment from a modal on the single-post page; counts show on cards; newest first.
   - Author info (avatar, name, publish date) via `UserInfo`; content excerpts on cards.
-- **Theming** — dark/light toggle persisted to `localStorage`, driven by CSS variables; respects `prefers-reduced-motion`.
-- **Responsive, accessible UI** — CSS Modules, visible focus states, semantic markup, reduced-motion support, `aria-live` feedback.
+- **Theming** — dark/light toggle persisted to `localStorage`, driven by CSS variables; respects `prefers-reduced-motion`. Chakra UI components are themed from the same CSS variables via a custom Chakra system (see [UI & Theming](#ui--theming)).
+- **Responsive, accessible UI** — CSS Modules with consistent breakpoints (1024px / 768px / 480px), fluid `clamp()` typography, visible focus states, semantic markup, reduced-motion support, `aria-live` feedback.
 
 ---
 
@@ -47,8 +48,8 @@ A full-stack blog application built with **Next.js 16 (App Router)**, **React 19
 
 | Area | Choice |
 | --- | --- |
-| Framework | Next.js 16 (App Router, Turbopack) |
-| UI | React 19, CSS Modules, `lucide-react` icons |
+| Framework | Next.js 16 (App Router; webpack dev/build — see Notes) |
+| UI | React 19, Chakra UI v3 (Emotion), TanStack Query, CSS Modules, `lucide-react` icons |
 | Language | TypeScript (strict) |
 | Database | PostgreSQL (`pg` driver) |
 | ORM | TypeORM — string-named repositories (`getRepository("Post")`), migrations |
@@ -68,22 +69,26 @@ src/
       posts/[id]/           # get post, toggle like, comments
       profile/avatar/       # profile image upload
       users/[id]/           # fetch a user (allowlisted fields)
+    blog/PostsClient.tsx      # React Query post list + Chakra pagination
     blog/[id]/              # single post (like, comments, author)
     profile/                # current user's profile + new-post modal
     userPosts/[id]/         # posts by a given author
+    loading.tsx             # global centered page spinner (all routes)
+    providers.tsx           # TanStack Query provider
   components/
     commentForm/            # comment modal
+    footer/                 # site footer
     likeButton/             # like toggle (heart + count)
     newPostModal/           # create-post modal
     navbar/                 # responsive nav + mobile drawer
     postCard/               # blog list card (excerpt, author, comment count)
     postImage/              # next/image wrapper with fallback
     profileAvatar/          # avatar with upload overlay
-    searchPosts/            # debounced search input (?q=)
+    ui/                     # Chakra provider, custom theme system, toaster, tooltip, page spinner
     userInfo/               # author + publish-date block
   context/                  # AuthContext, ThemeContext
   entities/                 # User, Post, PostLike, Comments
-  lib/                      # data-source, typeorm-cli, password, session, format, comments
+  lib/                      # data-source, typeorm-cli, password, session, format, comments, api, posts.server
   migrations/               # TypeORM migrations
   types/                    # shared types
 public/uploads/             # user-uploaded profile images (gitignored)
@@ -164,7 +169,7 @@ A PostgreSQL database must exist before running migrations.
 | POST | `/api/auth/login` | Verify credentials, set session |
 | POST | `/api/auth/logout` | Clear session |
 | GET | `/api/auth/me` | Current user or `null` |
-| GET | `/api/posts` | List posts (latest 10, ascending) |
+| GET | `/api/posts?page=` | List posts (latest first, 6 per page; `{ items, meta }` with `pageSize`, `totalPosts`, `totalPages`) |
 | POST | `/api/posts` | Create a post (auth required) |
 | GET | `/api/posts/:id` | Fetch one post (allowlisted fields + author) |
 | POST | `/api/posts/:id/like` | Toggle like for the signed-in user (auth required) |
@@ -179,7 +184,8 @@ Server responses allowlist safe fields — password hashes are never serialized.
 ## UI & Theming
 
 - Theme tokens live in `src/app/globals.css` (`[data-theme="light"]` overrides).
-- The `ThemeProvider` uses `useSyncExternalStore` for a hydration-safe, reactive theme.
+- The `ThemeProvider` uses `useSyncExternalStore` for a hydration-safe, reactive theme — it is the single theme source of truth (no `next-themes`).
+- **Chakra UI** is themed from the same CSS variables: `src/components/ui/system.ts` creates a custom Chakra system (`createSystem(defaultConfig, …)`) whose semantic tokens (`bg`, `fg`, `border`, plus a `brand` palette from `--btn`/`--btn-text`) resolve through `var(--…)` values, so Chakra components follow the app's light/dark toggle automatically. The provider (`src/components/ui/provider.tsx`) mounts the Chakra `Toaster` alongside `ChakraProvider`. Currently used for the blog pagination, spinners, and toasts; the rest of the UI remains CSS Modules (avatars render as circles via explicit square sizes + `object-fit: cover`).
 - Remote images are allowed from `images.pexels.com`, `picsum.photos`, and `images.unsplash.com` (`next.config.ts`).
 - Interactive elements include visible `:focus-visible` states and `prefers-reduced-motion` fallbacks.
 
@@ -188,8 +194,8 @@ Server responses allowlist safe fields — password hashes are never serialized.
 ## Scripts
 
 ```bash
-npm run dev              # start dev server
-npm run build            # production build
+npm run dev              # start dev server (next dev --webpack)
+npm run build            # production build (next build --webpack)
 npm start                # serve production build
 npx eslint .             # lint
 npx tsc --noEmit         # typecheck
@@ -203,5 +209,6 @@ npm run migration:run    # apply migrations
 - **Session cookie** is HMAC-signed (see `src/lib/session.ts`). Hiding UI is UX only; always authorize on the server.
 - **Uploads** are written to `public/uploads` (fine for local Node hosting). On serverless/edge (e.g. Vercel) the filesystem is read-only — use object storage (S3, etc.) and store that URL instead.
 - **Lint script**: `npm run lint` runs `eslint .` (Next 16 removed `next lint`).
-- **Performance**: `PostCard` fetches each post's author individually (N+1) on the blog list; consider a join/eager load at scale.
+- **Webpack instead of Turbopack**: the `dev`/`build` scripts pass `--webpack`. Turbopack loads two copies of `@emotion/react` (CJS + ESM), which breaks Emotion SSR hydration for Chakra with a `<style data-emotion>` mismatch error (vercel/next.js#91411); webpack resolves a single instance. Also keep `@chakra-ui/react` out of `serverExternalPackages` — externalizing it causes the same duplicate-React failure during prerender.
+- **Performance**: post lists batch-load authors and comment counts in `src/lib/posts.server.ts` (no per-card queries).
 - `docs/authjs.md` is a standalone Auth.js reference and is not used by this project.

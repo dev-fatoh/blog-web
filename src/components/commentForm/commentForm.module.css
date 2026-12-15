@@ -90,3 +90,11 @@
     transform: none;
   }
 }
+
+@media screen and (max-width: 480px) {
+  .formModel {
+    width: calc(100% - 2rem);
+    right: 1rem;
+    top: 2rem;
+  }
+}

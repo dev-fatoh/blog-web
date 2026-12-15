@@ -26,7 +26,7 @@
 }
 
 .title {
-  font-size: 30px;
+  font-size: clamp(24px, 5vw, 30px);
 }
 
 .details {
@@ -58,6 +58,8 @@
 }
 .commentHeader {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
   align-items: center;
   justify-content: space-between;
 }
@@ -99,6 +101,8 @@
 .commentAuthorPhoto {
   width: 3rem;
   height: 3rem;
+  flex-shrink: 0;
+  object-fit: cover;
   border-radius: 50%;
 }
 
@@ -117,6 +121,27 @@
   font-size: 1.4rem;
   line-height: 1.6;
   white-space: pre-wrap;
+}
+
+@media screen and (max-width: 1280px) {
+  .container {
+    gap: 48px;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .container {
+    flex-direction: column;
+    gap: 32px;
+  }
+  .imgContainer {
+    flex: none;
+    width: 100%;
+    height: 320px;
+  }
+  .textContainer {
+    width: 100%;
+  }
 }
 
 @media screen and (max-width: 768px) {

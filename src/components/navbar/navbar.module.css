@@ -78,6 +78,9 @@
 
 .avatar {
   display: block;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
   object-fit: cover;
   border-radius: 50%;
 }
@@ -115,6 +118,21 @@
   display: none;
 }
 
+@media (max-width: 1024px) {
+  .container {
+    padding-inline: 2rem;
+  }
+  .links {
+    gap: 1.6rem;
+  }
+  .userBadge {
+    margin-left: 2rem;
+  }
+  .userName {
+    max-width: 8rem;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     padding-inline: 2rem;
@@ -129,7 +147,7 @@
     top: 0;
     right: 0;
     width: 100%;
-    min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--bg);
     display: flex;
     flex-direction: column;

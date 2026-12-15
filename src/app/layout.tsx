@@ -6,6 +6,7 @@ import Footer from "@/components/footer/Footer";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import Providers from "./providers";
+import { Provider } from "@/components/ui/provider"
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -19,9 +20,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${roboto.className}`}>
+    <html lang="en" className={`${roboto.className}`} suppressContentEditableWarning>
       <body>
         <ThemeProvider>
+          <Provider>
+
           <Providers>
             <AuthProvider>
               <div className="container">
@@ -31,6 +34,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </AuthProvider>
           </Providers>
+
+          </Provider>
         </ThemeProvider>
       </body>
     </html>

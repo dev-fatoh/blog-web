@@ -106,7 +106,7 @@ export default async function SinglePost({
                     <div className={styles.commentInfo}>
                       <Image
                         className={styles.commentAuthorPhoto}
-                        src={comment.user.photoUrl}
+                        src={comment.user.photoUrl || "/noavatar.png"}
                         alt={comment.user.name}
                         width={10}
                         height={10}

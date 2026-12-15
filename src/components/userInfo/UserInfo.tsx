@@ -10,7 +10,7 @@ export default function UserInfo({ author, publishedAt }: PropsType) {
   return (
     <div className={styles.container}>
       <PostImage
-        src={author?.photoUrl ?? "/noavatar.png"}
+        src={author?.photoUrl || "/noavatar.png"}
         alt={author?.name}
         width={50}
         height={50}

@@ -6,12 +6,11 @@
   font-weight: 500;
   cursor: pointer;
 }
-@media screen and (max-width:765px){
+@media screen and (max-width: 768px) {
   .link {
-    font-size: 1.3rem;
+    font-size: 1.8rem;
     padding: 1em;
     min-width: 6rem;
-
   }
 }
 

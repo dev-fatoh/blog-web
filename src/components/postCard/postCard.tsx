@@ -11,7 +11,12 @@ export default function PostCard({ post }: { post: PostDTO }) {
     <div className={styles.container}>
       <div className={styles.top}>
         <div className={styles.imgContainer}>
-          <PostImage src={post.photoUrl} alt={post.title} fill className={styles.img} />
+          <PostImage
+            src={post.photoUrl}
+            alt={post.title}
+            fill
+            className={styles.img}
+          />
         </div>
       </div>
       <div className={styles.bottom}>
