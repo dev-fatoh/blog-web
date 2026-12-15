@@ -34,7 +34,7 @@ A full-stack blog application built with **Next.js 16 (App Router)**, **React 19
   - Account info, post count, and a grid of recent posts.
   - **New Post** modal to publish a post owned by the logged-in user.
 - **Blog** — post list (`/blog`) and single-post pages (`/blog/[id]`).
-  - **Pagination**: server-paginated via React Query (`?page=`, 6 posts per page, next-page prefetch) with a Chakra UI `Pagination` control — numbered page buttons with a highlighted active page and large Prev/Next triggers. Page changes run through an 800ms transition with a centered "Updating posts…" overlay while the new page loads.
+  - **Pagination**: server-paginated via React Query (`?page=`, 6 posts per page) with a Chakra UI `Pagination` control — numbered page buttons with a highlighted active page and large Prev/Next triggers. One request per page change: `staleTime` is 30s so a page you just viewed comes from the cache, and `placeholderData: keepPreviousData` keeps the current page on screen (dimmed, with an "Updating…" note) until the next one arrives.
   - **Loading state**: a single centered medium spinner (`src/app/loading.tsx` + shared `PageSpinner`) covers every route transition.
   - **Likes**: per-user toggle backed by a `PostLike` row (one like per user per post). Sign-in required; heart fills when liked.
   - **Comments**: signed-in users comment from a modal on the single-post page; counts show on cards; newest first.

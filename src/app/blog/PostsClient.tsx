@@ -1,80 +1,45 @@
 "use client";
 import styles from "./blog.module.css";
-import { useEffect, useRef, useState } from "react";
-import {
-  keepPreviousData,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getPosts } from "@/lib/api";
 import PostCard from "@/components/postCard/postCard";
 import { PostDTO } from "@/types/type";
 import PageSpinner from "@/components/ui/page-spinner";
-import {
-  Flex,
-  HStack,
-  Pagination,
-  Spinner,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { HStack, Pagination, Spinner } from "@chakra-ui/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const PAGE_TRANSITION_DELAY_MS = 800;
+// A page stays fresh for 30s: going back to a page you just viewed is served
+// from the cache instead of firing another request.
+const POSTS_STALE_TIME_MS = 30_000;
+
 export default function PostsClient() {
   const [page, setPage] = useState(1);
-  const [pendingPage, setPendingPage] = useState<number | null>(null);
-  const isTransitioning = useRef(false);
-  const queryClient = useQueryClient();
-  const { data, isPending, isError, isPlaceholderData } = useQuery({
+  const { data, isPending, isError, isFetching } = useQuery({
     queryKey: ["posts", page],
-    queryFn: () => getPosts(page),
+    queryFn: ({ signal }) => getPosts(page, signal),
+    // Keep the current page on screen while the next one loads.
     placeholderData: keepPreviousData,
+    staleTime: POSTS_STALE_TIME_MS,
   });
-  const totalPages = data?.meta.totalPages;
-  // prefetch the next page
-  useEffect(() => {
-    if (!isPlaceholderData && totalPages && page < totalPages) {
-      queryClient.query({
-        queryKey: ["posts", page + 1],
-        queryFn: () => getPosts(page + 1),
-      });
-    }
-  }, [page, totalPages, isPlaceholderData, queryClient]);
-  const goToPage = async (nextPage: number) => {
-    if (nextPage === page || isTransitioning.current || isPlaceholderData)
-      return;
-    isTransitioning.current = true;
-    setPendingPage(nextPage);
-    await new Promise((resolve) =>
-      setTimeout(resolve, PAGE_TRANSITION_DELAY_MS),
-    );
-    try {
-      await queryClient.fetchQuery({
-        queryKey: ["posts", nextPage],
-        queryFn: () => getPosts(nextPage),
-      });
-    } catch {
-      // The active page query below surfaces the error once page switches.
-    }
-    setPage(nextPage);
-    setPendingPage(null);
-    isTransitioning.current = false;
-  };
+
   if (isPending) return <PageSpinner />;
-  if (isError) return <p>Faild to load posts</p>;
-  const showUpdating = pendingPage !== null;
+  if (isError) return <p>Failed to load posts</p>;
+
+  const { totalPosts, totalPages, pageSize } = data.meta;
+  const isUpdating = isFetching && !isPending;
+
   return (
     <>
       <div className={styles.header}>
         <h1 className={styles.title}>
-          Recent posts {data.meta.totalPosts} post
+          Recent posts {totalPosts} {totalPosts === 1 ? "post" : "posts"}
         </h1>
         <Pagination.Root
-          count={data.meta.totalPosts}
-          pageSize={data.meta.pageSize}
+          count={totalPosts}
+          pageSize={pageSize}
           page={page}
-          onPageChange={(details) => goToPage(details.page)}
+          onPageChange={(details) => setPage(details.page)}
         >
           <HStack gap="2" flexWrap="wrap" justifyContent="center">
             <Pagination.PrevTrigger
@@ -146,33 +111,30 @@ export default function PostsClient() {
           </HStack>
         </Pagination.Root>
         <p className={styles.subtitle}>Notes on frontend, Nextjs</p>
+        {isUpdating && (
+          <HStack
+            gap="2"
+            color="fg.muted"
+            fontSize="14px"
+            role="status"
+            aria-live="polite"
+          >
+            <Spinner size="sm" color="brand.solid" />
+            <span>
+              Updating to page {page} of {totalPages}…
+            </span>
+          </HStack>
+        )}
       </div>
 
-      {showUpdating && (
-        <Flex
-          position="fixed"
-          inset="0"
-          align="center"
-          justify="center"
-          bg="bg/60"
-          backdropFilter="blur(3px)"
-          zIndex="1500"
-          role="status"
-          aria-label="Updating posts"
-        >
-          <VStack gap="3">
-            <Spinner size="lg" color="brand.solid" />
-            <Text fontSize="18px" fontWeight="600" color="fg">
-              Updating posts…
-            </Text>
-            <Text fontSize="14px" color="fg.muted">
-              Loading page {pendingPage} of {totalPages}
-            </Text>
-          </VStack>
-        </Flex>
-      )}
-
-      <div className={styles.container}>
+      <div
+        className={styles.container}
+        aria-busy={isUpdating}
+        style={{
+          opacity: isUpdating ? 0.6 : 1,
+          transition: "opacity 150ms ease",
+        }}
+      >
         {data.items.map((post: PostDTO) => (
           <div key={post.id} className={styles.post}>
             <PostCard post={post} />
