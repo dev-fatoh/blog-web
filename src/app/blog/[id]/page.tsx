@@ -5,6 +5,8 @@ import styles from "./singlePost.module.css";
 import PostImage from "@/components/postImage/postImage";
 import LikeButton from "@/components/likeButton/likeButton";
 import { Post } from "@/entities/Post";
+import { PostLike } from "@/entities/PostLike";
+import { Comments } from "@/entities/Comments";
 import { getDb } from "@/lib/data-source";
 import Link from "next/link";
 import { getSessionUserId } from "@/lib/session";
@@ -18,7 +20,7 @@ const getPost = cache(async (id: string): Promise<Post | null> => {
   if (!Number.isInteger(numericId) || numericId <= 0) return null;
 
   const db = await getDb();
-  const post = (await db.getRepository("Post").findOne({
+  const post = (await db.getRepository(Post).findOne({
     where: { id: numericId },
     relations: { author: true },
   })) as Post | null;
@@ -60,7 +62,7 @@ export default async function SinglePost({
   } = post;
   const db = await getDb();
 
-  const comments = await db.getRepository("Comments").find({
+  const comments = await db.getRepository(Comments).find({
     where: { postId },
     relations: { user: true },
     order: { createdAt: "desc" },
@@ -70,7 +72,7 @@ export default async function SinglePost({
   let initialLiked = false;
   if (userId) {
     const db = await getDb();
-    initialLiked = !!(await db.getRepository("PostLike").findOne({
+    initialLiked = !!(await db.getRepository(PostLike).findOne({
       where: { userId, postId },
     }));
   }

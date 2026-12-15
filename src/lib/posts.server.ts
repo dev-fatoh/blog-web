@@ -1,5 +1,8 @@
 import "server-only";
 import { In } from "typeorm";
+import { Post } from "@/entities/Post";
+import { User } from "@/entities/User";
+import { Comments } from "@/entities/Comments";
 import { getDb } from "@/lib/data-source";
 import type { PostDTO } from "@/types/type";
 
@@ -8,7 +11,7 @@ const PAGE_SIZE = 6;
 export async function getPostsPage(page: number) {
   const db = await getDb();
 
-  const [posts, total] = await db.getRepository("Post").findAndCount({
+  const [posts, total] = await db.getRepository(Post).findAndCount({
     order: { createdAt: "DESC" },
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
@@ -18,10 +21,10 @@ export async function getPostsPage(page: number) {
   const authorIds = [...new Set(posts.map((p) => p.authorId))];
 
   const [authors, countRows] = await Promise.all([
-    authorIds.length ? db.getRepository("User").findBy({ id: In(authorIds) }) : [],
+    authorIds.length ? db.getRepository(User).findBy({ id: In(authorIds) }) : [],
     postIds.length
       ? db
-          .getRepository("Comments")
+          .getRepository(Comments)
           .createQueryBuilder("c")
           .select("c.postId", "postId")
           .addSelect("COUNT(*)", "count")

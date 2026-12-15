@@ -14,7 +14,7 @@ export async function GET(
 
   const db = await getDb();
   const user = await db
-    .getRepository("User")
+    .getRepository(User)
     .findOne({ where: { id: numericId }, relations: { posts: true } });
   if (!user) {
     return NextResponse.json({ error: "User not found." }, { status: 404 });

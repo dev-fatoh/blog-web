@@ -11,7 +11,7 @@ import {
   type Relation,
 } from "typeorm";
 import { User } from "./User";
-@Entity()
+@Entity("post")
 export class Post extends BaseEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -23,7 +23,7 @@ export class Post extends BaseEntity {
   content: string;
 
   @Column({ type: "varchar", nullable: true })
-  photoUrl: string;
+  photoUrl: string | null;
 
   @Column({ type: "integer" })
   authorId: number;

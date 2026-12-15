@@ -19,7 +19,7 @@ export default async function ProfilePage() {
   if (!userId) redirect("/login");
 
   const db = await getDb();
-  const user = (await db.getRepository("User").findOne({
+  const user = (await db.getRepository(User).findOne({
     where: { id: userId },
     relations: { posts: true },
   })) as User | null;

@@ -9,7 +9,7 @@ import {
 } from "typeorm";
 import { OneToMany } from "typeorm";
 import { Post } from "./Post";
-@Entity()
+@Entity("user")
 export class User extends BaseEntity {
   @PrimaryGeneratedColumn()
   id: number;

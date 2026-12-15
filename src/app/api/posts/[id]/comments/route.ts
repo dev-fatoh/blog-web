@@ -1,3 +1,5 @@
+import { Post } from "@/entities/Post";
+import { Comments } from "@/entities/Comments";
 import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -29,12 +31,12 @@ export async function POST(
 
   const db = await getDb();
   const post = await db
-    .getRepository("Post")
+    .getRepository(Post)
     .findOne({ where: { id: postId } });
   if (!post)
     return NextResponse.json({ error: "Post Not Found" }, { status: 404 });
 
-  const repo = db.getRepository("Comments");
+  const repo = db.getRepository(Comments);
   await repo.save(repo.create({ body, postId, userId }));
 
   return NextResponse.json({ ok: true }, { status: 201 });

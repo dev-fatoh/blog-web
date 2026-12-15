@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   // Core requirement: if the account already exists, signal the client to redirect.
 
   const existing = await db
-    .getRepository("User")
+    .getRepository(User)
     .findOne({ where: { email: cleanEmail } });
   if (existing) {
     return NextResponse.json(
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   user.name = cleanName;
   user.email = cleanEmail;
   user.password = hashPassword(cleanPassword);
-  await db.getRepository("User").save(user);
+  await db.getRepository(User).save(user);
 
   await setSession(user.id);
 

@@ -1,3 +1,4 @@
+import { User } from "@/entities/User";
 import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -12,7 +13,7 @@ export async function GET() {
 
   const db = await getDb();
   const user = await db
-    .getRepository("User")
+    .getRepository(User)
     .findOne({ where: { id: userId } });
   if (!user) {
     return NextResponse.json({ user: null });

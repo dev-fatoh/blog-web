@@ -1,3 +1,4 @@
+import { Post } from "@/entities/Post";
 import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
   }
 
   const db = await getDb();
-  const repo = db.getRepository("Post");
+  const repo = db.getRepository(Post);
   const post = repo.create({
     title,
     content,

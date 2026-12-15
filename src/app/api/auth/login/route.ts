@@ -1,3 +1,4 @@
+import { User } from "@/entities/User";
 import { getDb } from "@/lib/data-source";
 import { verifyPassword } from "@/lib/password";
 import { setSession } from "@/lib/session";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   const db = await getDb();
 
   const user = await db
-    .getRepository("User")
+    .getRepository(User)
     .findOne({ where: { email: cleanEmail } });
   // Generic message avoids leaking which accounts exist.
   if (

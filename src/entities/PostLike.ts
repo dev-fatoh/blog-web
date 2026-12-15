@@ -6,7 +6,7 @@ import {
   BaseEntity,
 } from "typeorm";
 
-@Entity()
+@Entity("post_like")
 @Unique(["userId", "postId"]) // one like per user per post, enforced by the DB
 export class PostLike extends BaseEntity {
   @PrimaryGeneratedColumn()

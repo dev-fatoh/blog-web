@@ -13,7 +13,7 @@ export async function GET(
   }
 
   const db = await getDb();
-  const post = (await db.getRepository("Post").findOne({
+  const post = (await db.getRepository(Post).findOne({
     where: { id: postId },
     relations: { author: true },
   })) as Post | null;

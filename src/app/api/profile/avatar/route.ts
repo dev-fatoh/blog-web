@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const photoUrl = `/uploads/${filename}`;
 
   const db = await getDb();
-  const repo = db.getRepository("User");
+  const repo = db.getRepository(User);
   const user = (await repo.findOne({ where: { id: userId } })) as User | null;
   if (!user) {
     return NextResponse.json({ error: "User not found." }, { status: 404 });
