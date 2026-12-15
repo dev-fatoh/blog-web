@@ -142,6 +142,8 @@ npm run migration:revert     # revert the last migration
 
 A PostgreSQL database must exist before running migrations.
 
+The whole schema lives in one initial migration (`src/migrations/1796414206980-Init.ts`): `user`, `post`, `post_like`, `comments` plus their foreign keys. It runs clean on an empty database, so `npm run migration:run` is all a fresh install (or a new Neon database) needs.
+
 ---
 
 ## Authentication
