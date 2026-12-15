@@ -1,4 +1,3 @@
-import { User } from "@/entities/User";
 import { getDb } from "@/lib/data-source";
 import { hashPassword } from "@/lib/password";
 import { setSession } from "@/lib/session";
@@ -55,7 +54,7 @@ export async function POST(request: Request) {
   // Core requirement: if the account already exists, signal the client to redirect.
 
   const existing = await db
-    .getRepository(User)
+    .getRepository("User")
     .findOne({ where: { email: cleanEmail } });
   if (existing) {
     return NextResponse.json(
@@ -64,11 +63,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const user = new User();
-  user.name = cleanName;
-  user.email = cleanEmail;
-  user.password = hashPassword(cleanPassword);
-  await db.getRepository(User).save(user);
+  const repo = db.getRepository("User");
+  const user = repo.create({
+    name: cleanName,
+    email: cleanEmail,
+    password: hashPassword(cleanPassword),
+  });
+  await repo.save(user);
 
   await setSession(user.id);
 

@@ -1,7 +1,6 @@
 import PostCard from "@/components/postCard/postCard";
 import styles from "./userPosts.module.css";
 import { Post } from "@/entities/Post";
-import { User } from "@/entities/User";
 import { getDb } from "@/lib/data-source";
 import { getCommentCounts } from "@/lib/comments";
 import type { PostDTO } from "@/types/type";
@@ -11,7 +10,7 @@ export default async function userPosts({ params }: { params: Promise<{ id: stri
   const { id } = await params;
 
   const user = await db
-    .getRepository(User)
+    .getRepository("User")
     .findOne({ where: { id: Number(id) }, relations: { posts: true } });
 
   if (!user) return <p>posts Not Founds</p>;

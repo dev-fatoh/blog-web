@@ -19,7 +19,7 @@ export default async function ProfilePage() {
   if (!userId) redirect("/login");
 
   const db = await getDb();
-  const user = (await db.getRepository(User).findOne({
+  const user = (await db.getRepository("User").findOne({
     where: { id: userId },
     relations: { posts: true },
   })) as User | null;
@@ -30,11 +30,16 @@ export default async function ProfilePage() {
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <ProfileAvatar initialUrl={user.photoUrl ?? "/noavatar.png"} name={user.name} />
+        <ProfileAvatar
+          initialUrl={user.photoUrl ?? "/noavatar.png"}
+          name={user.name}
+        />
         <div className={styles.info}>
           <h1 className={styles.name}>{user.name}</h1>
           <p className={styles.email}>{user.email}</p>
-          <p className={styles.meta}>Member since {formatDate(user.createdAt, { dateStyle: "long" })}</p>
+          <p className={styles.meta}>
+            Member since {formatDate(user.createdAt, { dateStyle: "long" })}
+          </p>
           <p className={styles.meta}>{posts.length} posts</p>
           <Link className={styles.link} href={`/userPosts/${user.id}`}>
             View all posts

@@ -1,5 +1,4 @@
 import "server-only";
-import { Comments } from "@/entities/Comments";
 import { getDb } from "./data-source";
 
 export async function getCommentCounts(postIds: number[]): Promise<Map<number, number>> {
@@ -7,7 +6,7 @@ export async function getCommentCounts(postIds: number[]): Promise<Map<number, n
   const db = await getDb();
 
   const rows = await db
-    .getRepository(Comments)
+    .getRepository("Comments")
     .createQueryBuilder("comment")
     .select("comment.postId", "postId")
     .addSelect("COUNT(*)", "count")

@@ -1,5 +1,3 @@
-import { Post } from "@/entities/Post";
-import { PostLike } from "@/entities/PostLike";
 import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import { NextResponse } from "next/server";
@@ -23,23 +21,23 @@ export async function POST(
   }
 
   const db = await getDb();
-  const post = await db.getRepository(Post).findOne({ where: { id: postId } });
+  const post = await db.getRepository("Post").findOne({ where: { id: postId } });
   if (!post) {
     return NextResponse.json({ error: "Post not found." }, { status: 404 });
   }
 
   // 2. One like per user: if this user already liked it, undo the like.
-  const likeRepo = db.getRepository(PostLike);
+  const likeRepo = db.getRepository("PostLike");
   const existing = await likeRepo.findOne({ where: { userId, postId } });
 
   if (existing) {
     await likeRepo.remove(existing);
-    await db.getRepository(Post).decrement({ id: postId }, "likes", 1);
+    await db.getRepository("Post").decrement({ id: postId }, "likes", 1);
     return NextResponse.json({ likes: post.likes - 1, liked: false });
   }
 
   // 3. Otherwise record the like and bump the counter.
   await likeRepo.save(likeRepo.create({ userId, postId }));
-  await db.getRepository(Post).increment({ id: postId }, "likes", 1);
+  await db.getRepository("Post").increment({ id: postId }, "likes", 1);
   return NextResponse.json({ likes: post.likes + 1, liked: true });
 }
