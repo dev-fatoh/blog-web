@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { Box, Button, Field, Flex, Heading, Input, Link, Stack, Text } from "@chakra-ui/react";
 import { useAuth, AuthError } from "@/context/AuthContext";
-import styles from "../auth.module.css";
 
 type Field = "name" | "email" | "password" | "confirmPassword";
 type Values = Record<Field, string>;
@@ -27,7 +27,6 @@ function validate(values: Values): Errors {
 export default function SignUpForm() {
   const router = useRouter();
   const { signup } = useAuth();
-  const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<Values>({
     name: "",
     email: "",
@@ -38,18 +37,10 @@ export default function SignUpForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleChange = (field: Field) => (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleChange = (field: Field) => (event: React.ChangeEvent<HTMLInputElement>) => {
     setValues((prev) => ({ ...prev, [field]: event.target.value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
     setServerError(null);
-  };
-
-  const focusFirstError = (nextErrors: Errors) => {
-    const firstField = (Object.keys(nextErrors) as Field[])[0];
-    if (firstField)
-      formRef.current?.querySelector<HTMLElement>(`#${firstField}`)?.focus();
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -59,17 +50,12 @@ export default function SignUpForm() {
     const nextErrors = validate(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      focusFirstError(nextErrors);
       return;
     }
 
     setSubmitting(true);
     try {
-      await signup(
-        values.name.trim(),
-        values.email.trim(),
-        values.password,
-      );
+      await signup(values.name.trim(), values.email.trim(), values.password);
       // Account created and signed in on the server — go to login with a toast.
       router.push("/login?created=1");
       return;
@@ -79,135 +65,141 @@ export default function SignUpForm() {
         router.push(`/login?email=${encodeURIComponent(values.email.trim())}`);
         return;
       }
-      setServerError(
-        err instanceof AuthError ? err.message : "Something went wrong. Please try again.",
-      );
+      setServerError(err instanceof AuthError ? err.message : "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className={styles.layout}>
-      <aside className={styles.brand}>
-        <div className={styles.brandInner}>
-          <span className={styles.brandLogo}>◆</span>
-          <h2 className={styles.brandTitle}>Join the community</h2>
-          <p className={styles.brandText}>
-            Create an account to publish posts, share ideas, and connect with
-            other creators.
-          </p>
-        </div>
-      </aside>
+    <Box minH="100vh">
+      <Flex as="main" align="center" justify="center" p="6" my="40">
+        <Box
+          w="full"
+          maxW="md"
+          bg="card.bg"
+          borderWidth="1px"
+          borderColor="border"
+          rounded="xl"
+          p={{ base: "6", md: "8" }}
+        >
+          <Heading size="xl">Create your account</Heading>
+          <Text color="fg.muted" mt="2" mb="6">
+            Already have an account?{" "}
+            <Link asChild color="btn" fontWeight="medium">
+              <NextLink href="/login">Sign in</NextLink>
+            </Link>
+          </Text>
 
-      <main className={styles.panel}>
-        <div className={styles.card}>
-          <h1 className={styles.title}>Create your account</h1>
-          <p className={styles.subtitle}>
-            Already have an account? <Link href="/login">Sign in</Link>
-          </p>
+          <form onSubmit={handleSubmit} noValidate>
+            <Stack gap="5">
+              <Field.Root required>
+                <Field.Label>Full name</Field.Label>
+                <Input
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Ada Lovelace…"
+                  bg="input.bg"
+                  borderColor="border"
+                  value={values.name}
+                  onChange={handleChange("name")}
+                  aria-invalid={Boolean(errors.name)}
+                />
+                {errors.name && (
+                  <Text color="red.500" fontSize="sm" mt="1">
+                    {errors.name}
+                  </Text>
+                )}
+              </Field.Root>
 
-          <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
-            <div className={styles.field}>
-              <label htmlFor="name">Full name</label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                placeholder="Ada Lovelace…"
-                value={values.name}
-                onChange={handleChange("name")}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? "name-error" : undefined}
-              />
-              {errors.name && (
-                <p className={styles.error} id="name-error">
-                  {errors.name}
-                </p>
+              <Field.Root required>
+                <Field.Label>Email address</Field.Label>
+                <Input
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  spellCheck={false}
+                  placeholder="you@example.com"
+                  bg="input.bg"
+                  borderColor="border"
+                  value={values.email}
+                  onChange={handleChange("email")}
+                  aria-invalid={Boolean(errors.email)}
+                />
+                {errors.email && (
+                  <Text color="red.500" fontSize="sm" mt="1">
+                    {errors.email}
+                  </Text>
+                )}
+              </Field.Root>
+
+              <Field.Root required>
+                <Field.Label>Password</Field.Label>
+                <Input
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters…"
+                  bg="input.bg"
+                  borderColor="border"
+                  value={values.password}
+                  onChange={handleChange("password")}
+                  aria-invalid={Boolean(errors.password)}
+                />
+                {errors.password ? (
+                  <Text color="red.500" fontSize="sm" mt="1">
+                    {errors.password}
+                  </Text>
+                ) : (
+                  <Text color="fg.muted" fontSize="sm" mt="1">
+                    Use 8 or more characters.
+                  </Text>
+                )}
+              </Field.Root>
+
+              <Field.Root required>
+                <Field.Label>Confirm password</Field.Label>
+                <Input
+                  name="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Re-enter your password…"
+                  bg="input.bg"
+                  borderColor="border"
+                  value={values.confirmPassword}
+                  onChange={handleChange("confirmPassword")}
+                  aria-invalid={Boolean(errors.confirmPassword)}
+                />
+                {errors.confirmPassword && (
+                  <Text color="red.500" fontSize="sm" mt="1">
+                    {errors.confirmPassword}
+                  </Text>
+                )}
+              </Field.Root>
+
+              {serverError && (
+                <Text color="red.500" fontSize="sm" mt="2">
+                  {serverError}
+                </Text>
               )}
-            </div>
 
-            <div className={styles.field}>
-              <label htmlFor="email">Email address</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                spellCheck={false}
-                placeholder="you@example.com…"
-                value={values.email}
-                onChange={handleChange("email")}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? "email-error" : undefined}
-              />
-              {errors.email && (
-                <p className={styles.error} id="email-error">
-                  {errors.email}
-                </p>
-              )}
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="password">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 characters…"
-                value={values.password}
-                onChange={handleChange("password")}
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password ? "password-error" : "password-hint"
-                }
-              />
-              {errors.password ? (
-                <p className={styles.error} id="password-error">
-                  {errors.password}
-                </p>
-              ) : (
-                <p className={styles.hint} id="password-hint">
-                  Use 8 or more characters.
-                </p>
-              )}
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="confirmPassword">Confirm password</label>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Re-enter your password…"
-                value={values.confirmPassword}
-                onChange={handleChange("confirmPassword")}
-                aria-invalid={Boolean(errors.confirmPassword)}
-                aria-describedby={
-                  errors.confirmPassword ? "confirmPassword-error" : undefined
-                }
-              />
-              {errors.confirmPassword && (
-                <p className={styles.error} id="confirmPassword-error">
-                  {errors.confirmPassword}
-                </p>
-              )}
-            </div>
-
-            <div aria-live="polite" className={styles.liveRegion}>
-              {serverError && <p className={styles.error}>{serverError}</p>}
-            </div>
-
-            <button type="submit" className={styles.submit} disabled={submitting}>
-              {submitting ? "Creating account…" : "Create account"}
-            </button>
+              <Button
+                type="submit"
+                bg="btn"
+                color="btn.text"
+                _hover={{ bg: "btn.hover" }}
+                loading={submitting}
+                loadingText="Creating account…"
+                w="full"
+              >
+                Create account
+              </Button>
+            </Stack>
           </form>
-        </div>
-      </main>
-    </div>
+        </Box>
+      </Flex>
+    </Box>
   );
 }
