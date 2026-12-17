@@ -70,8 +70,8 @@ export default function SignUpForm() {
         values.email.trim(),
         values.password,
       );
-      // Account created and signed in on the server — go home.
-      router.push("/");
+      // Account created and signed in on the server — go to login with a toast.
+      router.push("/login?created=1");
       return;
     } catch (err) {
       // Account already exists → send the user to the login page.

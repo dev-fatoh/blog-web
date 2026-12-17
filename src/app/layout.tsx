@@ -3,10 +3,10 @@ import { Roboto } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
-import { ThemeProvider } from "@/context/ThemeContext";
+import { ThemeProvider } from "@/components/ui/theme-provider";
 import { AuthProvider } from "@/context/AuthContext";
 import Providers from "./providers";
-import { Provider } from "@/components/ui/provider"
+import { Provider } from "@/components/ui/provider";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -20,23 +20,21 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${roboto.className}`} suppressContentEditableWarning>
+    <html lang="en" className={`${roboto.className}`} suppressHydrationWarning>
       <body>
-        <ThemeProvider>
-          <Provider>
-
-          <Providers>
-            <AuthProvider>
-              <div className="container">
-                <Navbar />
-                {children}
-                <Footer />
-              </div>
-            </AuthProvider>
-          </Providers>
-
-          </Provider>
-        </ThemeProvider>
+        <Provider>
+          <ThemeProvider>
+            <Providers>
+              <AuthProvider>
+                <div className="container">
+                  <Navbar />
+                  {children}
+                  <Footer />
+                </div>
+              </AuthProvider>
+            </Providers>
+          </ThemeProvider>
+        </Provider>
       </body>
     </html>
   );

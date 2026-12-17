@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { CodeXml, Mail, ArrowUpRight } from "lucide-react";
+import { CodeXml, ArrowUpRight } from "lucide-react";
 import styles from "./footer.module.css";
 
 const exploreLinks = [
   { label: "Home", href: "/" },
   { label: "Blog", href: "/blog" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 const accountLinks = [
@@ -26,8 +24,8 @@ export default function Footer() {
             Creative Thought Agency
           </Link>
           <p className={styles.tagline}>
-            We create digital ideas that are bigger, bolder, braver — and
-            better. Read the blog, share your work, and join the community.
+            We create digital ideas that are bigger, bolder, braver — and better. Read the blog, share your
+            work, and join the community.
           </p>
           <div className={styles.socials}>
             <a
@@ -38,13 +36,6 @@ export default function Footer() {
               className={styles.iconLink}
             >
               <CodeXml size={18} aria-hidden="true" />
-            </a>
-            <a
-              href="mailto:hello@creativethought.agency"
-              aria-label="Email Creative Thought Agency"
-              className={styles.iconLink}
-            >
-              <Mail size={18} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -81,11 +72,6 @@ export default function Footer() {
           <h3 className={styles.heading}>Get in touch</h3>
           <ul className={styles.list}>
             <li>
-              <a href="mailto:hello@creativethought.agency" className={styles.link}>
-                hello@creativethought.agency
-              </a>
-            </li>
-            <li>
               <a
                 href="https://github.com/dev-fatoh/blog-web"
                 target="_blank"
@@ -95,20 +81,13 @@ export default function Footer() {
                 Open source on GitHub
               </a>
             </li>
-            <li>
-              <Link href="/contact" className={styles.link}>
-                Send us a message
-              </Link>
-            </li>
           </ul>
         </div>
       </div>
 
       <div className={styles.bottom}>
         <p>© {year} Creative Thought Agency. All rights reserved.</p>
-        <p className={styles.credit}>
-          Built with Next.js, React, TypeScript &amp; PostgreSQL.
-        </p>
+        <p className={styles.credit}>Built with Next.js, React, TypeScript &amp; PostgreSQL.</p>
       </div>
     </footer>
   );

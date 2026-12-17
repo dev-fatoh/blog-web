@@ -2,11 +2,11 @@
   height: 8rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  position: sticky;
+  justify-content: space-evenly;
+  position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
+  right: 0;
   padding-inline: 4rem;
   z-index: 99;
   background-color: var(--bg);
@@ -88,7 +88,6 @@
 .mobileUserName {
   display: none;
 }
-
 
 .themeToggle {
   display: flex;
@@ -200,8 +199,6 @@
     display: block;
     font-size: 1.4rem;
     text-transform: capitalize;
-
-
   }
 
   .userBadge {
@@ -244,7 +241,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .themeToggle,
   .menuButton,
   .close_btn,

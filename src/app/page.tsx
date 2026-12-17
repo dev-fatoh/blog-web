@@ -1,46 +1,20 @@
-import Image from "next/image";
-import Link from "next/link";
-import styles from "./home.module.css";
 import { Metadata } from "next";
-
+import { Container, Heading, Text } from "@chakra-ui/react";
 export const metadata: Metadata = {
   title: "Creative Thought Agency",
-  description:
-    "Read the blog, share your work, and join the community — Creative Thought Agency.",
+  description: "Read the blog, share your work, and join the community — Creative Thought Agency.",
 };
 
 export default function HomePage() {
   return (
-    <div className={styles.container}>
-      <div className={styles.textContainer}>
-        <h1 className={styles.title}>Creative Thought Agency.</h1>
-        <p className={styles.desc}>
-          We design and build digital products people love. Explore the blog
-          for notes on frontend and Next.js, publish your own work, and join a
-          community of creators.
-        </p>
-        <div className={styles.buttons}>
-          <Link href="/about" className={styles.button}>
-            Learn more
-          </Link>
-          <Link href="/contact" className={styles.button}>
-            Contact
-          </Link>
-        </div>
-        <div className={styles.brands}>
-          <Image
-            src="/brands.png"
-            alt=""
-            fill
-            loading="eager"
-            sizes="(max-width: 768px) 80vw, 400px"
-            className={styles.brandImg}
-          />
-        </div>
-      </div>
-      <div className={styles.imageContainer}>
-        <Image src="/hero.gif" alt="" fill className={styles.heroImg} />
-      </div>
-    </div>
+    <Container maxW="4xl" mx="auto">
+      <Heading as="h1" my="10" fontSize="5xl" lineHeight="moderate">
+        Creative Thought Agency.
+      </Heading>
+      <Text my="4" fontSize="2xl" lineHeight="1.4" color="fg.muted">
+        We design and build digital products people love. Explore the blog for notes on frontend and Next.js,
+        publish your own work, and join a community of creators.
+      </Text>
+    </Container>
   );
 }

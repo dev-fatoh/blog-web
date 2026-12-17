@@ -5,14 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LinksType } from "@/types/type";
 import { Sun, Moon, Menu, X } from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
+import { useTheme } from "@/components/ui/theme-provider";
 import { useAuth } from "@/context/AuthContext";
 import Image from "next/image";
+import { useToast } from "../ui/toaster";
 
 const baseLinks: LinksType[] = [
   { title: "Home page", path: "/" },
-  { title: "About", path: "/about" },
-  { title: "Contact", path: "/contact" },
   { title: "Blog", path: "/blog" },
 ];
 
@@ -20,7 +19,6 @@ const authLinks: LinksType[] = [
   { title: "Sign up", path: "/signup" },
   { title: "Sign in", path: "/login" },
 ];
-
 const signedInLinks: LinksType[] = [{ title: "Profile", path: "/profile" }];
 
 export default function Navbar() {
@@ -31,6 +29,7 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const { toast } = useToast();
 
   const imagFullBack = user?.img ?? "/noavatar.png";
 
@@ -45,6 +44,13 @@ export default function Navbar() {
     setLoggingOut(true);
     try {
       await logout();
+      toast({
+        id: "loged-out",
+        type: "success",
+        title: "logout",
+        description: "you are logged out.",
+      });
+
       setOpen(false);
     } finally {
       setLoggingOut(false);
@@ -69,9 +75,7 @@ export default function Navbar() {
       if (event.key !== "Tab") return;
 
       // Trap focus within the drawer.
-      const focusable = drawerRef.current?.querySelectorAll<HTMLElement>(
-        "a[href], button:not([disabled])",
-      );
+      const focusable = drawerRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
       if (!focusable || focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -96,11 +100,7 @@ export default function Navbar() {
   }, [open]);
 
   const logoutButton = (
-    <button
-      className={styles.logoutButton}
-      onClick={handleLogout}
-      disabled={loggingOut}
-    >
+    <button className={styles.logoutButton} onClick={handleLogout} disabled={loggingOut}>
       {loggingOut ? "Logging out…" : "Logout"}
     </button>
   );
@@ -110,20 +110,14 @@ export default function Navbar() {
       <span className={styles.userName} title={user.email}>
         {user.name}
       </span>
-      <Image
-        className={styles.avatar}
-        src={imagFullBack}
-        alt="user avatar"
-        width={20}
-        height={20}
-      />
+      <Image className={styles.avatar} src={imagFullBack} alt="user avatar" width={20} height={20} />
     </div>
   );
 
   return (
     <div className={styles.container}>
       <Link href="/" className={styles.logo}>
-        My App
+        <Image src="/apple-icon.png" alt="logo image" width={40} height={40} />
       </Link>
       <div className={styles.links}>
         {links.map((link: LinksType) => (
@@ -140,15 +134,9 @@ export default function Navbar() {
       <button
         className={styles.themeToggle}
         onClick={toggleTheme}
-        aria-label={
-          theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-        }
+        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       >
-        {theme === "dark" ? (
-          <Sun size={20} aria-hidden="true" />
-        ) : (
-          <Moon size={20} aria-hidden="true" />
-        )}
+        {theme === "dark" ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
       </button>
       {open && (
         <div
@@ -160,17 +148,17 @@ export default function Navbar() {
           aria-label="Mobile navigation"
         >
           <div className={styles.close_btn}>
-            <button
-              ref={closeButtonRef}
-              aria-label="Close menu"
-              onClick={() => setOpen(false)}
-            >
+            <button ref={closeButtonRef} aria-label="Close menu" onClick={() => setOpen(false)}>
               <X size={20} aria-hidden="true" />
             </button>
           </div>
           {links.map((link: LinksType) => (
-            <button key={link.title} onClick={()=>setOpen(false)} style={{background:"transparent",border:"none",display:"block"}}>
-            <Links path={link.path} title={link.title} key={link.title} />
+            <button
+              key={link.title}
+              onClick={() => setOpen(false)}
+              style={{ background: "transparent", border: "none", display: "block" }}
+            >
+              <Links path={link.path} title={link.title} key={link.title} />
             </button>
           ))}
           {!loading && user && logoutButton}

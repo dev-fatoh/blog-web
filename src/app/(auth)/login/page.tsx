@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import LoginForm from "./LoginForm";
+
+import LoginForm from "./SignInForm";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -9,8 +10,9 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; created?: string }>;
+  searchParams: Promise<{ email?: string; created?: boolean }>;
 }) {
   const { email, created } = await searchParams;
-  return <LoginForm initialEmail={email} created={created === "1"} />;
+
+  return <LoginForm initialEmail={email} created={created} />;
 }

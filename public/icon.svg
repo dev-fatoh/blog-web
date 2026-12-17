@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Creative Thought">
+  <style>
+    :root { color: #211d18 }
+    @media (prefers-color-scheme: dark) { :root { color: #f4ece1 } }
+  </style>
+  <g>
+    <path d="M 11 0 L 12 0 A 10 10 0 0 0 32 0 L 40 0 A 10 10 0 0 0 60 0 L 68 0 A 10 10 0 0 0 88 0 L 89 0 A 11 11 0 0 1 100 11 L 100 12 A 10 10 0 0 0 100 32 L 100 40 A 10 10 0 0 0 100 60 L 100 68 A 10 10 0 0 0 100 88 L 100 89 A 11 11 0 0 1 89 100 L 88 100 A 10 10 0 0 0 68 100 L 60 100 A 10 10 0 0 0 40 100 L 32 100 A 10 10 0 0 0 12 100 L 11 100 A 11 11 0 0 1 0 89 L 0 88 A 10 10 0 0 0 0 68 L 0 60 A 10 10 0 0 0 0 40 L 0 32 A 10 10 0 0 0 0 12 L 0 11 A 11 11 0 0 1 11 0 Z" stroke-width="9"/>
+    <path d="M 34 37 H 66" stroke-width="9"/>
+    <path d="M 34 63 H 66" stroke-width="9"/>
+  </g>
+</svg>
