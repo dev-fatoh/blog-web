@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
-import styles from "./newPostModal.module.css";
+import {
+  Box,
+  Button,
+  Dialog,
+  Field,
+  Heading,
+  Input,
+  Text,
+  Textarea,
+} from "@chakra-ui/react";
 
 export default function NewPostModal() {
   const router = useRouter();
@@ -14,46 +23,7 @@ export default function NewPostModal() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
-
-  // Close on Escape + lock scroll while open; restore focus on close.
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    titleRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusable || focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    const trigger = triggerRef.current;
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-      trigger?.focus();
-    };
-  }, [open]);
 
   const reset = () => {
     setTitle("");
@@ -103,100 +73,241 @@ export default function NewPostModal() {
 
   return (
     <>
-      <button
-        ref={triggerRef}
+      <Button
         type="button"
-        className={styles.trigger}
         onClick={() => setOpen(true)}
+        display="inline-flex"
+        alignItems="center"
+        gap="0.6rem"
+        px="1.6rem"
+        py="1rem"
+        fontSize="1.4rem"
+        fontWeight="700"
+        color="white"
+        bg="btn"
+        border="none"
+        borderRadius="0.8rem"
+        cursor="pointer"
+        _hover={{ bg: "btn.hover" }}
+        _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+        touchAction="manipulation"
+        transition="background-color 0.2s ease"
       >
         <Plus size={18} aria-hidden="true" />
         New Post
-      </button>
+      </Button>
 
-      {open && (
-        <div className={styles.overlay} onMouseDown={close}>
-          <div
-            ref={dialogRef}
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="new-post-title"
-            onMouseDown={(e) => e.stopPropagation()}
+      <Dialog.Root open={open} onOpenChange={(details) => setOpen(details.open)}>
+        <Dialog.Backdrop
+          position="fixed"
+          inset="0"
+          zIndex="2000"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          p="2rem"
+          bg="rgba(0, 0, 0, 0.55)"
+          overscrollBehavior="contain"
+        />
+        <Dialog.Content
+          zIndex="2001"
+          position="fixed"
+          top="50%"
+          left="50%"
+          transform="translate(-50%, -50%)"
+          maxW="48rem"
+          maxH="90dvh"
+          overflowY="auto"
+          p="2.4rem"
+          bg="card.bg"
+          border="1px"
+          borderColor="border"
+          shadow="2xl"
+          rounded="xl"
+          borderRadius="xl"
+        >
+          <Box
+            flexDirection="row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap="1rem"
+            mb="1.6rem"
           >
-            <div className={styles.header}>
-              <h2 id="new-post-title" className={styles.heading}>
-                Create a post
-              </h2>
-              <button
-                type="button"
-                className={styles.close}
-                onClick={close}
-                aria-label="Close dialog"
+            <Heading id="new-post-title" fontSize="2.2rem" textWrap="balance">
+              Create a post
+            </Heading>
+            <Dialog.CloseTrigger
+              aria-label="Close dialog"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              w="36px"
+              h="36px"
+              color="fg"
+              bg="transparent"
+              border="1px"
+              borderColor="border"
+              borderRadius="50%"
+              cursor="pointer"
+              _hover={{ borderColor: "btn" }}
+              _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+            >
+              <X size={20} aria-hidden="true" />
+            </Dialog.CloseTrigger>
+          </Box>
+
+          <form onSubmit={handleSubmit} noValidate>
+            <Field.Root required>
+              <Field.Label
+                fontSize="1.3rem"
+                fontWeight="600"
               >
-                <X size={20} aria-hidden="true" />
-              </button>
-            </div>
+                Title
+              </Field.Label>
+              <Input
+                ref={titleRef}
+                id="post-title"
+                name="title"
+                type="text"
+                placeholder="A short, descriptive title…"
+                w="full"
+                px="1.2rem"
+                py="1rem"
+                fontSize="1.4rem"
+                color="fg"
+                bg="input.bg"
+                border="1px"
+                borderColor="border"
+                borderRadius="0.6rem"
+                resize="vertical"
+                touchAction="manipulation"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-invalid={Boolean(error)}
+                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+              />
+            </Field.Root>
 
-            <form className={styles.form} onSubmit={handleSubmit} noValidate>
-              <div className={styles.field}>
-                <label htmlFor="post-title">Title</label>
-                <input
-                  ref={titleRef}
-                  id="post-title"
-                  name="title"
-                  type="text"
-                  placeholder="A short, descriptive title…"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </div>
+            <Field.Root required mt="4">
+              <Field.Label
+                fontSize="1.3rem"
+                fontWeight="600"
+              >
+                Content
+              </Field.Label>
+              <Textarea
+                id="post-content"
+                name="content"
+                rows={5}
+                placeholder="Write your post…"
+                w="full"
+                px="1.2rem"
+                py="1rem"
+                fontSize="1.4rem"
+                color="fg"
+                bg="input.bg"
+                border="1px"
+                borderColor="border"
+                borderRadius="0.6rem"
+                resize="vertical"
+                touchAction="manipulation"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                aria-invalid={Boolean(error)}
+                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+              />
+            </Field.Root>
 
-              <div className={styles.field}>
-                <label htmlFor="post-content">Content</label>
-                <textarea
-                  id="post-content"
-                  name="content"
-                  rows={5}
-                  placeholder="Write your post…"
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                />
-              </div>
+            <Field.Root mt="4">
+              <Field.Label
+                fontSize="1.3rem"
+                fontWeight="600"
+              >
+                Image URL (optional)
+              </Field.Label>
+              <Input
+                id="post-photo"
+                name="photoUrl"
+                type="url"
+                placeholder="https://…"
+                w="full"
+                px="1.2rem"
+                py="1rem"
+                fontSize="1.4rem"
+                color="fg"
+                bg="input.bg"
+                border="1px"
+                borderColor="border"
+                borderRadius="0.6rem"
+                touchAction="manipulation"
+                value={photoUrl}
+                onChange={(e) => setPhotoUrl(e.target.value)}
+                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+              />
+            </Field.Root>
 
-              <div className={styles.field}>
-                <label htmlFor="post-photo">Image URL (optional)</label>
-                <input
-                  id="post-photo"
-                  name="photoUrl"
-                  type="url"
-                  inputMode="url"
-                  placeholder="https://…"
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                />
-              </div>
+            {error && (
+              <Box mt="2">
+                <Text fontSize="1.2rem" color="#ff8080">
+                  {error}
+                </Text>
+              </Box>
+            )}
 
-              <div aria-live="polite" className={styles.liveRegion}>
-                {error && <p className={styles.error}>{error}</p>}
-              </div>
-
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.cancel}
-                  onClick={close}
-                  disabled={submitting}
-                >
-                  Cancel
-                </button>
-                <button type="submit" className={styles.submit} disabled={submitting}>
-                  {submitting ? "Publishing…" : "Publish"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <Box
+              mt="0.6rem"
+              justifyContent="flex-end"
+              flexDirection={{ base: "column-reverse", sm: "row" }}
+              gap={{ base: "1rem", sm: "1rem" }}
+            >
+              <Button
+                type="button"
+                onClick={close}
+                disabled={submitting}
+                w={{ base: "full", sm: "auto" }}
+                px="1.6rem"
+                py="0.9rem"
+                fontSize="1.4rem"
+                fontWeight="700"
+                color="fg"
+                bg="transparent"
+                border="1px"
+                borderColor="border"
+                borderRadius="0.6rem"
+                cursor="pointer"
+                touchAction="manipulation"
+                _hover={{ borderColor: "btn" }}
+                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _disabled={{ opacity: 0.7, cursor: "progress" }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitting}
+                loading={submitting}
+                loadingText="Publishing…"
+                w={{ base: "full", sm: "auto" }}
+                px="1.6rem"
+                py="0.9rem"
+                fontSize="1.4rem"
+                fontWeight="700"
+                color="white"
+                bg="btn"
+                border="none"
+                borderRadius="0.6rem"
+                cursor="pointer"
+                touchAction="manipulation"
+                _hover={{ bg: "btn.hover" }}
+                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _disabled={{ opacity: 0.7, cursor: "progress" }}
+              >
+                {submitting ? "Publishing…" : "Publish"}
+              </Button>
+            </Box>
+          </form>
+        </Dialog.Content>
+      </Dialog.Root>
     </>
   );
 }

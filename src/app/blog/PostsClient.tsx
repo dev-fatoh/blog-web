@@ -6,7 +6,16 @@ import { getPosts } from "@/lib/api";
 import PostCard from "@/components/postCard/postCard";
 import { PostDTO } from "@/types/type";
 import PageSpinner from "@/components/ui/page-spinner";
-import { HStack, Pagination, SimpleGrid, Spinner } from "@chakra-ui/react";
+import {
+  Box,
+  Container,
+  Flex,
+  Heading,
+  HStack,
+  Pagination,
+  SimpleGrid,
+  Spinner,
+} from "@chakra-ui/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // A page stays fresh for 30s: going back to a page you just viewed is served
@@ -30,11 +39,18 @@ export default function PostsClient() {
   const isUpdating = isFetching && !isPending;
 
   return (
-    <>
-      <div className={styles.header}>
-        <h1 className={styles.title}>
+    <Box minH="100vh" maxW="full">
+      <Flex
+        className={styles.header}
+        mt="40"
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+        gap="5"
+      >
+        <Heading as="h1" className={styles.title}>
           Recent posts {totalPosts} {totalPosts === 1 ? "post" : "posts"}
-        </h1>
+        </Heading>
         <Pagination.Root
           count={totalPosts}
           pageSize={pageSize}
@@ -78,7 +94,11 @@ export default function PostsClient() {
                     fontSize="14px"
                     fontWeight={isActive ? "700" : "600"}
                     boxShadow={isActive ? "md" : undefined}
-                    _hover={isActive ? { bg: "brand.solid" } : { bg: "bg.subtle", borderColor: "brand.solid" }}
+                    _hover={
+                      isActive
+                        ? { bg: "brand.solid" }
+                        : { bg: "bg.subtle", borderColor: "brand.solid" }
+                    }
                   >
                     {p.value}
                   </Pagination.Item>
@@ -108,17 +128,24 @@ export default function PostsClient() {
         </Pagination.Root>
         <p className={styles.subtitle}>Notes on frontend, Nextjs</p>
         {isUpdating && (
-          <HStack gap="2" color="fg.muted" fontSize="14px" role="status" aria-live="polite">
+          <HStack
+            gap="2"
+            color="fg.muted"
+            fontSize="14px"
+            role="status"
+            aria-live="polite"
+          >
             <Spinner size="sm" color="brand.solid" />
             <span>
               Updating to page {page} of {totalPages}…
             </span>
           </HStack>
         )}
-      </div>
+      </Flex>
 
       <SimpleGrid
         columns={{ base: 1, sm: 1, md: 2, lg: 3 }}
+        mx={{ smToMd: "calc(5rem + 10vw)" }}
         gap={{ base: "20", mdToLg: "30", smDown: "40" }}
         my="20"
         className={styles.container}
@@ -134,6 +161,6 @@ export default function PostsClient() {
           </div>
         ))}
       </SimpleGrid>
-    </>
+    </Box>
   );
 }
