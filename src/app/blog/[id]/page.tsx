@@ -11,6 +11,7 @@ import { getSessionUserId } from "@/lib/session";
 import UserInfo from "@/components/userInfo/UserInfo";
 import CommentForm from "@/components/commentForm/commentForm";
 import Image from "next/image";
+import EditPost from "@/components/editPostModel/EditPost";
 
 // Memoized per request so generateMetadata and the page share one query.
 const getPost = cache(async (id: string): Promise<Post | null> => {
@@ -26,11 +27,7 @@ const getPost = cache(async (id: string): Promise<Post | null> => {
   return post;
 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const post = await getPost(id);
   if (!post) return { title: "Post Not Found" };
@@ -40,24 +37,12 @@ export async function generateMetadata({
     description: post.content.slice(0, 160),
   };
 }
-export default async function SinglePost({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function SinglePost({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const post = await getPost(id);
   if (!post) notFound();
 
-  const {
-    title,
-    photoUrl,
-    author,
-    content,
-    id: postId,
-    likes,
-    createdAt,
-  } = post;
+  const { title, photoUrl, author, content, id: postId, likes, createdAt } = post;
   const db = await getDb();
 
   const comments = await db.getRepository("Comments").find({
@@ -84,18 +69,15 @@ export default async function SinglePost({
         <h1 className={styles.title}>{title}</h1>
         <div className={styles.details}>
           <UserInfo author={author} publishedAt={createdAt} />
-          <LikeButton
-            postId={postId}
-            initialLikes={likes}
-            initialLiked={initialLiked}
-          />
+          <LikeButton postId={postId} initialLikes={likes} initialLiked={initialLiked} />
         </div>
         <div className={styles.content}>{content}</div>
+        {userId === author.id && (
+          <EditPost postId={postId} postTitle={title} postContent={content} postPhotoUrl={photoUrl ?? null} />
+        )}
         <section className={styles.comments}>
           <div className={styles.commentHeader}>
-            <h2 className={styles.commentsTitle}>
-              Comments ({comments.length})
-            </h2>
+            <h2 className={styles.commentsTitle}>Comments ({comments.length})</h2>
             <CommentForm postId={postId} />
           </div>
           {comments.length > 0 && (
@@ -111,9 +93,7 @@ export default async function SinglePost({
                         width={10}
                         height={10}
                       />
-                      <span className={styles.commentAuthor}>
-                        {comment.user.name}
-                      </span>
+                      <span className={styles.commentAuthor}>{comment.user.name}</span>
                     </div>
                     <time className={styles.commentDate}>
                       {new Date(comment.createdAt).toLocaleDateString("en-GB")}
@@ -124,9 +104,7 @@ export default async function SinglePost({
               ))}
             </ul>
           )}
-          {!userId && (
-            <p className={styles.commentLogin}>Log in to write a comment.</p>
-          )}
+          {!userId && <p className={styles.commentLogin}>Log in to write a comment.</p>}
         </section>
         <Link className={styles.link} href={`/userPosts/${author?.id}`}>
           see all my posts {">>"}

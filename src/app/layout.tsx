@@ -3,9 +3,9 @@ import { Roboto } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
-import { ThemeProvider } from "@/components/ui/theme-provider";
 import { AuthProvider } from "@/context/AuthContext";
 import Providers from "./providers";
+import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Provider } from "@/components/ui/provider";
 
 const roboto = Roboto({
@@ -22,8 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${roboto.className}`} suppressHydrationWarning>
       <body>
-        <Provider>
-          <ThemeProvider>
+        <ThemeProvider>
+          <Provider>
             <Providers>
               <AuthProvider>
                 <div className="container">
@@ -33,8 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
               </AuthProvider>
             </Providers>
-          </ThemeProvider>
-        </Provider>
+          </Provider>
+        </ThemeProvider>
       </body>
     </html>
   );
