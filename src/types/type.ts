@@ -15,6 +15,14 @@ export interface PostDTO {
   photoUrl: string;
   createdAt: string;
   authorId: number;
+  likes: number;
   author: AuthorDTO;
   commentCount: number;
+}
+export interface CommentDTO {
+  id: number;
+  body: string;
+  postId: number;
+  userId: number;
+  createdAt: Date;
 }
