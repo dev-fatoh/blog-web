@@ -8,7 +8,6 @@ import { PostDTO } from "@/types/type";
 import PageSpinner from "@/components/ui/page-spinner";
 import {
   Box,
-  Container,
   Flex,
   Heading,
   HStack,
@@ -20,7 +19,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // A page stays fresh for 30s: going back to a page you just viewed is served
 // from the cache instead of firing another request.
-const POSTS_STALE_TIME_MS = 30_000;
+const POSTS_STALE_TIME_MS = 50_000;
 
 export default function PostsClient() {
   const [page, setPage] = useState(1);
@@ -92,7 +91,7 @@ export default function PostsClient() {
                     bg={isActive ? "brand.solid" : "bg.panel"}
                     color={isActive ? "brand.contrast" : "fg"}
                     fontSize="14px"
-                    fontWeight={isActive ? "700" : "600"}
+                    fontWeight={isActive ? "500" : "300"}
                     boxShadow={isActive ? "md" : undefined}
                     _hover={
                       isActive

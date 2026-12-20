@@ -102,6 +102,8 @@ export default function SignUpForm() {
                   placeholder="Ada Lovelace…"
                   bg="input.bg"
                   borderColor="border"
+                  p="4"
+                  fontSize="md"
                   value={values.name}
                   onChange={handleChange("name")}
                   aria-invalid={Boolean(errors.name)}
@@ -124,6 +126,8 @@ export default function SignUpForm() {
                   placeholder="you@example.com"
                   bg="input.bg"
                   borderColor="border"
+                  fontSize="md"
+                  p="4"
                   value={values.email}
                   onChange={handleChange("email")}
                   aria-invalid={Boolean(errors.email)}
@@ -144,6 +148,8 @@ export default function SignUpForm() {
                   placeholder="At least 8 characters…"
                   bg="input.bg"
                   borderColor="border"
+                  fontSize="md"
+                  p="4"
                   value={values.password}
                   onChange={handleChange("password")}
                   aria-invalid={Boolean(errors.password)}
@@ -167,6 +173,8 @@ export default function SignUpForm() {
                   autoComplete="new-password"
                   placeholder="Re-enter your password…"
                   bg="input.bg"
+                  fontSize="md"
+                  p="4"
                   borderColor="border"
                   value={values.confirmPassword}
                   onChange={handleChange("confirmPassword")}

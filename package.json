@@ -27,6 +27,7 @@
     "typeorm": "^0.3.27"
   },
   "devDependencies": {
+    "@tanstack/react-query-devtools": "^5.108.9",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

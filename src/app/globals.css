@@ -1,4 +1,3 @@
-
 :root {
   /* surfaces */
   --bg: #17130f;
@@ -24,11 +23,11 @@
 
   /* paper & ink extras */
   --sheet: rgba(32, 27, 22, 0.62); /* fill of the stamp sheet */
-  --ink-1: 0.105;                  /* scattered stamps, text tint   */
-  --ink-2: 0.115;                  /* scattered stamps, accent tint */
+  --ink-1: 0.105; /* scattered stamps, text tint   */
+  --ink-2: 0.115; /* scattered stamps, accent tint */
 }
 
-[data-theme="light"] {
+[data-theme="dark"] {
   --bg: #f6f1e7;
   --bg-soft: #fffdf8;
   --card-bg: #fffdf8;
@@ -58,7 +57,9 @@
 
 html {
   font-size: 62.5%;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 a {
@@ -69,7 +70,9 @@ a {
 body {
   background-color: var(--bg);
   color: var(--text);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .container {

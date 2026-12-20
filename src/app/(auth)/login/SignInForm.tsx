@@ -80,6 +80,8 @@ export default function LoginForm({
                   spellCheck={false}
                   placeholder="you@example.com"
                   bg="input.bg"
+                  p="4"
+                  fontSize="md"
                   borderColor="border"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -95,6 +97,8 @@ export default function LoginForm({
                   placeholder="Enter your password"
                   bg="input.bg"
                   borderColor="border"
+                  p="4"
+                  fontSize="md"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />

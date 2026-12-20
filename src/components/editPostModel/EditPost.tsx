@@ -3,23 +3,39 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Edit, X } from "lucide-react";
-import { Box, Button, Dialog, Field, Heading, Input, Text, Textarea } from "@chakra-ui/react";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  Box,
+  Button,
+  Dialog,
+  Field,
+  Heading,
+  Input,
+  Text,
+  Textarea,
+} from "@chakra-ui/react";
 type PostProps = {
   postId: number;
   postTitle: string;
   postContent: string;
   postPhotoUrl?: string | null;
 };
-export default function EditPost({ postId, postTitle, postContent, postPhotoUrl }: PostProps) {
+export default function EditPost({
+  postId,
+  postTitle,
+  postContent,
+  postPhotoUrl,
+}: PostProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState(postTitle);
   const [content, setContent] = useState(postContent);
   const [photoUrl, setPhotoUrl] = useState(postPhotoUrl);
   const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const titleRef = useRef<HTMLInputElement>(null);
+
+  const queryClient = useQueryClient();
 
   const resetToProps = () => {
     setTitle(postTitle);
@@ -37,6 +53,34 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
     if (isOpen) resetToProps();
     setOpen(isOpen);
   };
+
+  const mutation = useMutation({
+    mutationFn: async (body: {
+      title: string;
+      content: string;
+      photoUrl: string | null;
+    }) => {
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "Unable to Edit post.");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      close();
+      router.refresh();
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+    },
+    onError: (err: Error) => {
+      setError(err.message ?? "Unable to Edit post.");
+    },
+  });
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
@@ -51,30 +95,11 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/posts/${postId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          content,
-          photoUrl: photoUrl?.trim() || null,
-        }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Unable to Edit post.");
-      }
-      close();
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to Edit post.");
-      console.log(err);
-    } finally {
-      setSubmitting(false);
-    }
+    mutation.mutate({
+      title: title.trim(),
+      content,
+      photoUrl: photoUrl?.trim() || null,
+    });
   };
 
   return (
@@ -94,7 +119,10 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
         border="none"
         cursor="pointer"
         _hover={{ bg: "btn.hover" }}
-        _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+        _focusVisible={{
+          outline: "2px solid var(--btn)",
+          outlineOffset: "2px",
+        }}
         touchAction="manipulation"
         transition="background-color 0.2s ease"
       >
@@ -102,7 +130,10 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
         Edit Post
       </Button>
 
-      <Dialog.Root open={open} onOpenChange={(details) => handleOpenChange(details.open)}>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(details) => handleOpenChange(details.open)}
+      >
         <Dialog.Backdrop
           position="fixed"
           inset="0"
@@ -131,7 +162,13 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
           rounded="xl"
           borderRadius="xl"
         >
-          <Box flexDirection="row" alignItems="center" justifyContent="space-between" gap="1rem" mb="1.6rem">
+          <Box
+            flexDirection="row"
+            alignItems="center"
+            justifyContent="space-between"
+            gap="1rem"
+            mb="1.6rem"
+          >
             <Heading id="new-post-title" fontSize="2.2rem" textWrap="balance">
               Edit a post
             </Heading>
@@ -149,7 +186,10 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
               borderRadius="50%"
               cursor="pointer"
               _hover={{ borderColor: "btn" }}
-              _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+              _focusVisible={{
+                outline: "2px solid var(--btn)",
+                outlineOffset: "2px",
+              }}
             >
               <X size={20} aria-hidden="true" />
             </Dialog.CloseTrigger>
@@ -180,7 +220,10 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 aria-invalid={Boolean(error)}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
               />
             </Field.Root>
 
@@ -207,7 +250,10 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 aria-invalid={Boolean(error)}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
               />
             </Field.Root>
 
@@ -232,14 +278,17 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
                 touchAction="manipulation"
                 value={photoUrl || ""}
                 onChange={(e) => setPhotoUrl(e.target.value)}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
               />
             </Field.Root>
 
-            {error && (
+            {mutation.isError && (
               <Box mt="2">
                 <Text fontSize="1.2rem" color="#ff8080">
-                  {error}
+                  {mutation.error.message}
                 </Text>
               </Box>
             )}
@@ -253,7 +302,7 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
               <Button
                 type="button"
                 onClick={close}
-                disabled={submitting}
+                disabled={mutation.isPending}
                 w={{ base: "full", sm: "auto" }}
                 py="6"
                 px="10"
@@ -267,15 +316,18 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
                 cursor="pointer"
                 touchAction="manipulation"
                 _hover={{ borderColor: "btn" }}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
                 _disabled={{ opacity: 0.7, cursor: "progress" }}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                disabled={submitting}
-                loading={submitting}
+                disabled={mutation.isPending}
+                loading={mutation.isPending}
                 loadingText="Publishing…"
                 w={{ base: "full", sm: "auto" }}
                 py="6"
@@ -289,10 +341,13 @@ export default function EditPost({ postId, postTitle, postContent, postPhotoUrl 
                 cursor="pointer"
                 touchAction="manipulation"
                 _hover={{ bg: "btn.hover" }}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
                 _disabled={{ opacity: 0.7, cursor: "progress" }}
               >
-                {submitting ? "Editing…" : "Edit"}
+                {mutation.isPending ? "Editing…" : "Edit"}
               </Button>
             </Box>
           </form>
