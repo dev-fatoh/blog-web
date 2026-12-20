@@ -22,6 +22,7 @@ export interface PostDTO {
 export interface CommentDTO {
   id: number;
   body: string;
+  user: AuthorDTO;
   postId: number;
   userId: number;
   createdAt: Date;

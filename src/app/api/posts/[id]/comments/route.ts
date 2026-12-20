@@ -12,23 +12,29 @@ export async function GET(
   }
 
   const db = await getDb();
-  const post = await db.getRepository("Post").findOne({ where: { id: postId } });
+  const post = await db
+    .getRepository("Post")
+    .findOne({ where: { id: postId } });
   if (!post)
     return NextResponse.json({ error: "Post Not Found" }, { status: 404 });
 
-  const comments = await db.getRepository("Comments").find({
+  const data = await db.getRepository("Comments").find({
     where: { postId },
     relations: { user: true },
     order: { createdAt: "desc" },
   });
 
   return NextResponse.json(
-    comments.map((c) => ({
-      id: c.id,
-      body: c.body,
-      createdAt: c.createdAt,
-      user: { id: c.user.id, name: c.user.name, photoUrl: c.user.photoUrl },
-    })),
+    {
+      comments: data.map(({ user, ...rest }) => ({
+        ...rest,
+        user: {
+          id: user.id,
+          name: user.name,
+          photoUrl: user.photoUrl,
+        },
+      })),
+    },
     { status: 200 },
   );
 }

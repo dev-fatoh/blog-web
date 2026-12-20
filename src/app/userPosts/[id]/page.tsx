@@ -33,6 +33,7 @@ export default async function userPosts({ params }: { params: Promise<{ id: stri
             photoUrl: post.photoUrl ?? "",
             createdAt: post.createdAt.toISOString(),
             authorId: post.authorId,
+            likes: post.likes,
             author,
             commentCount: countsByPost.get(post.id) ?? 0,
           };

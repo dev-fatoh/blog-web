@@ -1,38 +1,16 @@
-import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import PostImage from "@/components/postImage/postImage";
 import LikeButton from "@/components/likeButton/likeButton";
-import { Post } from "@/entities/Post";
-import { getDb } from "@/lib/data-source";
 import { getSessionUserId } from "@/lib/session";
 import UserInfo from "@/components/userInfo/UserInfo";
-import CommentForm from "@/components/commentForm/commentForm";
-import Image from "next/image";
 import EditPost from "@/components/editPostModel/EditPost";
-import {
-  Box,
-  Flex,
-  Heading,
-  List,
-  ListItem,
-  Text,
-  Link as ChakraLink,
-} from "@chakra-ui/react";
+import { Box, Flex, Heading, Text, Link as ChakraLink } from "@chakra-ui/react";
+import { getPost } from "@/lib/api";
+import { getDb } from "@/lib/data-source";
+import CommentList from "@/components/commentList/CommentList";
 
 // Memoized per request so generateMetadata and the page share one query.
-const getPost = cache(async (id: string): Promise<Post | null> => {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) return null;
-
-  const db = await getDb();
-  const post = (await db.getRepository("Post").findOne({
-    where: { id: numericId },
-    relations: { author: true },
-  })) as Post | null;
-
-  return post;
-});
 
 export async function generateMetadata({
   params,
@@ -66,13 +44,6 @@ export default async function SinglePost({
     likes,
     createdAt,
   } = post;
-  const db = await getDb();
-
-  const comments = await db.getRepository("Comments").find({
-    where: { postId },
-    relations: { user: true },
-    order: { createdAt: "desc" },
-  });
 
   const userId = await getSessionUserId();
   let initialLiked = false;
@@ -158,86 +129,7 @@ export default async function SinglePost({
             postPhotoUrl={photoUrl ?? null}
           />
         )}
-        <Box
-          mt={{ base: "8", md: "10" }}
-          borderTopWidth="2px"
-          py="5"
-          borderColor="brand.600"
-          width="full"
-        >
-          <Flex
-            justifyContent="space-between"
-            flexDirection={{ base: "column", sm: "row" }}
-            gap="4"
-            alignItems={{ base: "flex-start", sm: "center" }}
-          >
-            <Heading as="h2" mb={{ base: "2", sm: "0" }}>
-              Comments ({comments.length})
-            </Heading>
-            <CommentForm postId={postId} />
-          </Flex>
-          {comments.length > 0 && (
-            <List.Root width="full" mt="4">
-              {comments.map((comment) => (
-                <ListItem
-                  key={comment.id}
-                  width="full"
-                  py="2"
-                  borderBottomWidth="1px"
-                  borderColor="border"
-                >
-                  <Box flex="1" minW="0">
-                    <Box flex="1" alignItems="center" gap="2">
-                      <Box
-                        width={8}
-                        height={8}
-                        borderRadius="full"
-                        overflow="hidden"
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                        bg="bg.subtle"
-                      >
-                        <Image
-                          src={comment.user.photoUrl || "/noavatar.png"}
-                          alt={comment.user.name}
-                          width={8}
-                          height={8}
-                          objectFit="cover"
-                        />
-                      </Box>
-                      <Text
-                        as="span"
-                        fontSize="sm"
-                        fontWeight="600"
-                        minW="0"
-                        overflowWrap="anywhere"
-                      >
-                        {comment.user.name}
-                      </Text>
-                    </Box>
-                    <Text fontSize="xs" color="fg.muted" mt="1" display="block">
-                      {new Date(comment.createdAt).toLocaleDateString("en-GB")}
-                    </Text>
-                  </Box>
-                  <Text
-                    fontSize="sm"
-                    mt="2"
-                    whiteSpace="pre-wrap"
-                    overflowWrap="anywhere"
-                  >
-                    {comment.body}
-                  </Text>
-                </ListItem>
-              ))}
-            </List.Root>
-          )}
-          {!userId && (
-            <Text fontSize="sm" color="fg.muted" mt="4">
-              Log in to write a comment.
-            </Text>
-          )}
-        </Box>
+        <CommentList userId={userId} postId={postId} />
         <Box mt={{ base: "6", md: "8" }} width="full">
           <ChakraLink
             href={`/userPosts/${author?.id}`}

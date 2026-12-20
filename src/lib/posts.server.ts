@@ -49,6 +49,7 @@ export async function getPostsPage(page: number) {
         photoUrl: p.photoUrl ?? "",
         createdAt: p.createdAt.toISOString(),
         authorId: p.authorId,
+        likes: p.likes,
         author: {
           id: a.id,
           name: a.name,
