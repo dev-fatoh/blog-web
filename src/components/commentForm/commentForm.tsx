@@ -2,40 +2,39 @@
 import { type FormEvent, ReactNode, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./commentForm.module.css";
-import { MessageCircle } from "lucide-react";
-export default function CommentForm({ postId }: { postId: number }) {
-  const router = useRouter();
+import { MessageCircle, X } from "lucide-react";
+import { Box } from "@chakra-ui/react";
+import CommentList from "../commentList/CommentList";
+import { useCreateComment } from "@/hooks/useComments";
+export default function CommentForm({
+  postId,
+  userId,
+}: {
+  postId: number;
+  userId: number;
+}) {
   const [body, setBody] = useState("");
   const [open, setOpen] = useState(false);
-  const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const createComment = useCreateComment(postId);
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = body.trim();
-    if (!text || sending) return;
-    setSending(true);
-    setError("");
-
-    const res = await fetch(`/api/posts/${postId}/comments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body: text }),
-    });
-    setSending(false);
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(data?.error ?? "Could not save it.");
-      return;
+    if (!text || createComment.isPending) return;
+    try {
+      await createComment.mutateAsync(text);
+      setBody("");
+      setOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save it.");
     }
-
-    setBody("");
-    router.refresh();
   }
 
   return (
-    <div className={styles.formContainer}>
+    <Box borderTopWidth="2px" borderColor="brand.700" py="4" my="5">
       {open && (
         <div className={styles.formModel} role="dialog">
+          <CommentList userId={userId} postId={postId} />
           <form onSubmit={handleSubmit} className={styles.form}>
             <textarea
               value={body}
@@ -46,18 +45,22 @@ export default function CommentForm({ postId }: { postId: number }) {
               maxLength={1000}
             />
             {error && <p className={styles.error}>{error}</p>}
-            <button type="submit" className={styles.submit} disabled={sending}>
+            <button
+              type="submit"
+              className={styles.submit}
+              disabled={createComment.isPending}
+            >
               <MessageCircle size={18}></MessageCircle>
             </button>
           </form>
           <button className={styles.closeBtn} onClick={() => setOpen(false)}>
-            x
+            <X size={10}></X>
           </button>
         </div>
       )}
       <button className={styles.commentOpen} onClick={() => setOpen(!open)}>
-        <MessageCircle size={18}></MessageCircle>
+        <MessageCircle size={18}></MessageCircle> add comment
       </button>
-    </div>
+    </Box>
   );
 }

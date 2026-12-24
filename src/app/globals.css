@@ -27,7 +27,7 @@
   --ink-2: 0.115; /* scattered stamps, accent tint */
 }
 
-[data-theme="dark"] {
+[data-theme="light"] {
   --bg: #f6f1e7;
   --bg-soft: #fffdf8;
   --card-bg: #fffdf8;
@@ -49,6 +49,17 @@
   --ink-1: 0.075;
   --ink-2: 0.085;
 }
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 * {
   padding: 0;
   margin: 0;

@@ -13,6 +13,7 @@ import {
   Text,
   Textarea,
 } from "@chakra-ui/react";
+import { useCreatePost } from "@/hooks/usePosts";
 
 export default function NewPostModal() {
   const router = useRouter();
@@ -21,7 +22,6 @@ export default function NewPostModal() {
   const [content, setContent] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -37,9 +37,10 @@ export default function NewPostModal() {
     reset();
   };
 
+  const createPost = useCreatePost();
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError(null);
 
     if (title.trim().length < 2) {
       setError("Please enter a title.");
@@ -51,23 +52,16 @@ export default function NewPostModal() {
       return;
     }
 
-    setSubmitting(true);
     try {
-      const res = await fetch("/api/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content, photoUrl }),
+      await createPost.mutateAsync({
+        title,
+        content,
+        photoUrl: photoUrl || null,
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Unable to create post.");
-      }
       close();
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create post.");
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -89,7 +83,10 @@ export default function NewPostModal() {
         borderRadius="0.8rem"
         cursor="pointer"
         _hover={{ bg: "btn.hover" }}
-        _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+        _focusVisible={{
+          outline: "2px solid var(--btn)",
+          outlineOffset: "2px",
+        }}
         touchAction="manipulation"
         transition="background-color 0.2s ease"
       >
@@ -97,7 +94,10 @@ export default function NewPostModal() {
         New Post
       </Button>
 
-      <Dialog.Root open={open} onOpenChange={(details) => setOpen(details.open)}>
+      <Dialog.Root
+        open={open}
+        onOpenChange={(details) => setOpen(details.open)}
+      >
         <Dialog.Backdrop
           position="fixed"
           inset="0"
@@ -150,7 +150,10 @@ export default function NewPostModal() {
               borderRadius="50%"
               cursor="pointer"
               _hover={{ borderColor: "btn" }}
-              _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+              _focusVisible={{
+                outline: "2px solid var(--btn)",
+                outlineOffset: "2px",
+              }}
             >
               <X size={20} aria-hidden="true" />
             </Dialog.CloseTrigger>
@@ -158,10 +161,7 @@ export default function NewPostModal() {
 
           <form onSubmit={handleSubmit} noValidate>
             <Field.Root required>
-              <Field.Label
-                fontSize="1.3rem"
-                fontWeight="600"
-              >
+              <Field.Label fontSize="1.3rem" fontWeight="600">
                 Title
               </Field.Label>
               <Input
@@ -184,15 +184,15 @@ export default function NewPostModal() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 aria-invalid={Boolean(error)}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
               />
             </Field.Root>
 
             <Field.Root required mt="4">
-              <Field.Label
-                fontSize="1.3rem"
-                fontWeight="600"
-              >
+              <Field.Label fontSize="1.3rem" fontWeight="600">
                 Content
               </Field.Label>
               <Textarea
@@ -214,15 +214,15 @@ export default function NewPostModal() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 aria-invalid={Boolean(error)}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
               />
             </Field.Root>
 
             <Field.Root mt="4">
-              <Field.Label
-                fontSize="1.3rem"
-                fontWeight="600"
-              >
+              <Field.Label fontSize="1.3rem" fontWeight="600">
                 Image URL (optional)
               </Field.Label>
               <Input
@@ -242,11 +242,14 @@ export default function NewPostModal() {
                 touchAction="manipulation"
                 value={photoUrl}
                 onChange={(e) => setPhotoUrl(e.target.value)}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
               />
             </Field.Root>
 
-            {error && (
+            {createPost.isError && (
               <Box mt="2">
                 <Text fontSize="1.2rem" color="#ff8080">
                   {error}
@@ -263,7 +266,7 @@ export default function NewPostModal() {
               <Button
                 type="button"
                 onClick={close}
-                disabled={submitting}
+                disabled={createPost.isPending}
                 w={{ base: "full", sm: "auto" }}
                 px="1.6rem"
                 py="0.9rem"
@@ -277,15 +280,18 @@ export default function NewPostModal() {
                 cursor="pointer"
                 touchAction="manipulation"
                 _hover={{ borderColor: "btn" }}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
                 _disabled={{ opacity: 0.7, cursor: "progress" }}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                disabled={submitting}
-                loading={submitting}
+                disabled={createPost.isPending}
+                loading={createPost.isPending}
                 loadingText="Publishing…"
                 w={{ base: "full", sm: "auto" }}
                 px="1.6rem"
@@ -299,10 +305,13 @@ export default function NewPostModal() {
                 cursor="pointer"
                 touchAction="manipulation"
                 _hover={{ bg: "btn.hover" }}
-                _focusVisible={{ outline: "2px solid var(--btn)", outlineOffset: "2px" }}
+                _focusVisible={{
+                  outline: "2px solid var(--btn)",
+                  outlineOffset: "2px",
+                }}
                 _disabled={{ opacity: 0.7, cursor: "progress" }}
               >
-                {submitting ? "Publishing…" : "Publish"}
+                {createPost.isPending ? "Publishing…" : "Publish"}
               </Button>
             </Box>
           </form>

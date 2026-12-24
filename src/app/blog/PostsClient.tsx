@@ -1,8 +1,6 @@
 "use client";
 import styles from "./blog.module.css";
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { getPosts } from "@/lib/api";
 import PostCard from "@/components/postCard/postCard";
 import { PostDTO } from "@/types/type";
 import PageSpinner from "@/components/ui/page-spinner";
@@ -16,25 +14,19 @@ import {
   Spinner,
 } from "@chakra-ui/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { usePosts } from "@/hooks/usePosts";
 
 // A page stays fresh for 30s: going back to a page you just viewed is served
 // from the cache instead of firing another request.
-const POSTS_STALE_TIME_MS = 50_000;
 
 export default function PostsClient() {
   const [page, setPage] = useState(1);
-  const { data, isPending, isError, isFetching } = useQuery({
-    queryKey: ["posts", page],
-    queryFn: ({ signal }) => getPosts(page, signal),
-    // Keep the current page on screen while the next one loads.
-    placeholderData: keepPreviousData,
-    staleTime: POSTS_STALE_TIME_MS,
-  });
+  const { data, isPending, isError, isFetching } = usePosts(page);
 
   if (isPending) return <PageSpinner />;
   if (isError) return <p>Failed to load posts</p>;
 
-  const { totalPosts, totalPages, pageSize } = data.meta;
+  const { totalPosts, totalPages, pageSize } = data?.meta;
   const isUpdating = isFetching && !isPending;
 
   return (

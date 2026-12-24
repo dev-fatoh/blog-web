@@ -17,18 +17,20 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "images.pexels.com",
-        port: "",
         pathname: "/photos/**",
+        port: "",
       },
 
       {
         protocol: "https",
         hostname: "picsum.photos",
+        pathname: "/seed/**",
         port: "",
       },
       {
         protocol: "https",
         hostname: "images.unsplash.com",
+        pathname: "/photo*",
         port: "",
       },
     ],

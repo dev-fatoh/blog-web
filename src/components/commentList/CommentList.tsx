@@ -1,12 +1,10 @@
 "use client";
 
-import { Box, Flex, Heading, List, ListItem, Text } from "@chakra-ui/react";
-import CommentForm from "../commentForm/commentForm";
+import { Box, List, ListItem, Stack, Text } from "@chakra-ui/react";
 import Image from "next/image";
-import { getPostComments } from "@/lib/api";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import PageSpinner from "../ui/page-spinner";
-const POSTS_STALE_TIME_MS = 50_000;
+import { formatRelativeTime } from "@/lib/format";
+import { useComments } from "@/hooks/useComments";
 export default function CommentList({
   postId,
   userId,
@@ -14,83 +12,60 @@ export default function CommentList({
   postId: number;
   userId: number | null;
 }) {
-  const { data, isPending, isError } = useQuery({
-    queryKey: ["comments", postId],
-    queryFn: () => getPostComments(postId),
-    // Keep the current page on screen while the next one loads.
-
-    placeholderData: keepPreviousData,
-
-    staleTime: POSTS_STALE_TIME_MS,
-  });
+  const { data, isPending, isError } = useComments(postId);
   if (isPending) return <PageSpinner />;
   if (isError) return <p>Failed to load comments</p>;
 
   return (
     <div>
-      <Box
-        mt={{ base: "8", md: "10" }}
-        borderTopWidth="2px"
-        py="5"
-        borderColor="brand.600"
-        width="full"
-      >
-        <Flex
-          justifyContent="space-between"
-          flexDirection={{ base: "column", sm: "row" }}
-          gap="4"
-          alignItems={{ base: "flex-start", sm: "center" }}
-        >
-          <Heading as="h2" mb={{ base: "2", sm: "0" }}>
-            Comments ({data.length ?? 0})
-          </Heading>
-          <CommentForm postId={postId} />
-        </Flex>
+      <Box mt={{ base: "8", md: "10" }} py="5">
         {data?.length > 0 && (
-          <List.Root width="full" mt="4">
+          <List.Root width="full" mt="4" h="10rem" overflowY="scroll">
             {data?.map((comment) => (
               <ListItem
                 key={comment.id}
                 width="full"
-                py="2"
+                p="4"
                 borderBottomWidth="1px"
                 borderColor="border"
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
               >
-                <Box flex="1" minW="0">
-                  <Box flex="1" alignItems="center" gap="2">
+                <Stack>
+                  <Box display="flex" alignItems="center" gap="5">
                     <Box
-                      width={8}
-                      height={8}
+                      position="relative"
+                      width="3rem"
+                      height="3rem"
                       borderRadius="full"
                       overflow="hidden"
-                      display="flex"
-                      alignItems="center"
-                      justifyContent="center"
-                      bg="bg.subtle"
                     >
                       <Image
                         src={comment.user.photoUrl || "/noavatar.png"}
                         alt={comment.user.name}
-                        width={8}
-                        height={8}
+                        fill
+                        style={{ objectFit: "cover" }}
                       />
                     </Box>
                     <Text
                       as="span"
-                      fontSize="sm"
+                      fontSize="lg"
                       fontWeight="600"
+                      textTransform="capitalize"
                       minW="0"
                       overflowWrap="anywhere"
                     >
                       {comment.user.name}
                     </Text>
                   </Box>
-                  <Text fontSize="xs" color="fg.muted" mt="1" display="block">
-                    {comment.createdAt.toString()}
+                  <Text fontSize="sm" color="fg.muted" mt="1" display="block">
+                    {formatRelativeTime(comment.createdAt)}
                   </Text>
-                </Box>
+                </Stack>
                 <Text
-                  fontSize="sm"
+                  fontSize="xl"
+                  color="fg.muted"
                   mt="2"
                   whiteSpace="pre-wrap"
                   overflowWrap="anywhere"
@@ -102,7 +77,7 @@ export default function CommentList({
           </List.Root>
         )}
         {!userId && (
-          <Text fontSize="sm" color="fg.muted" mt="4">
+          <Text fontSize="xs" color="fg.muted" mt="4">
             Log in to write a comment.
           </Text>
         )}

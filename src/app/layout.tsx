@@ -7,6 +7,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import Providers from "./providers";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Provider } from "@/components/ui/provider";
+import ScrollIndicator from "@/components/ui/scroll-indicator";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {children}
                   <Footer />
                 </div>
+                <ScrollIndicator />
               </AuthProvider>
             </Providers>
           </Provider>

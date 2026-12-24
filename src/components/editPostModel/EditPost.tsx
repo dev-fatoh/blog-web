@@ -14,6 +14,7 @@ import {
   Text,
   Textarea,
 } from "@chakra-ui/react";
+import { useUpdatePost } from "@/hooks/usePosts";
 type PostProps = {
   postId: number;
   postTitle: string;
@@ -53,37 +54,20 @@ export default function EditPost({
     if (isOpen) resetToProps();
     setOpen(isOpen);
   };
-
-  const mutation = useMutation({
-    mutationFn: async (body: {
-      title: string;
-      content: string;
-      photoUrl: string | null;
-    }) => {
-      const res = await fetch(`/api/posts/${postId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Unable to Edit post.");
-      }
-      return res.json();
-    },
-    onSuccess: () => {
-      close();
-      router.refresh();
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
-    },
-    onError: (err: Error) => {
-      setError(err.message ?? "Unable to Edit post.");
-    },
-  });
+  const updatePost = useUpdatePost(postId);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError(null);
+    updatePost.mutate(
+      { title: title.trim(), content, photoUrl: photoUrl?.trim() || null },
+      {
+        onSuccess: () => {
+          close();
+          router.refresh();
+        },
+        onError: (err) => setError(err.message),
+      },
+    );
 
     if (title.trim().length < 2) {
       setError("Please enter a title.");
@@ -94,12 +78,6 @@ export default function EditPost({
       setError("Please enter some content.");
       return;
     }
-
-    mutation.mutate({
-      title: title.trim(),
-      content,
-      photoUrl: photoUrl?.trim() || null,
-    });
   };
 
   return (
@@ -285,10 +263,10 @@ export default function EditPost({
               />
             </Field.Root>
 
-            {mutation.isError && (
+            {updatePost.isError && (
               <Box mt="2">
                 <Text fontSize="1.2rem" color="#ff8080">
-                  {mutation.error.message}
+                  {error}
                 </Text>
               </Box>
             )}
@@ -302,7 +280,7 @@ export default function EditPost({
               <Button
                 type="button"
                 onClick={close}
-                disabled={mutation.isPending}
+                disabled={updatePost.isPending}
                 w={{ base: "full", sm: "auto" }}
                 py="6"
                 px="10"
@@ -326,8 +304,8 @@ export default function EditPost({
               </Button>
               <Button
                 type="submit"
-                disabled={mutation.isPending}
-                loading={mutation.isPending}
+                disabled={updatePost.isPending}
+                loading={updatePost.isPending}
                 loadingText="Publishing…"
                 w={{ base: "full", sm: "auto" }}
                 py="6"
@@ -347,7 +325,7 @@ export default function EditPost({
                 }}
                 _disabled={{ opacity: 0.7, cursor: "progress" }}
               >
-                {mutation.isPending ? "Editing…" : "Edit"}
+                {updatePost.isPending ? "Editing…" : "Edit"}
               </Button>
             </Box>
           </form>

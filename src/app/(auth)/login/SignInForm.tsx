@@ -3,9 +3,22 @@
 import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import { Box, Button, Field, Flex, Heading, Input, Link, Stack, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Field,
+  Flex,
+  Heading,
+  Input,
+  Link,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
 import { toaster } from "@/components/ui/toaster";
-import { useAuth, AuthError } from "@/context/AuthContext";
+import { useLogin } from "@/hooks/useAuth";
+import { ApiError } from "@/lib/api/http";
+import { useAuth } from "@/context/AuthContext";
+import { signInWithGitHub } from "./githubAction";
 export default function LoginForm({
   initialEmail = "",
   created = false,
@@ -14,10 +27,10 @@ export default function LoginForm({
   created?: boolean;
 }) {
   const router = useRouter();
-  const { login } = useAuth();
+  const { refreshUser } = useAuth();
+  const loginMutation = useLogin();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (created) {
@@ -30,21 +43,32 @@ export default function LoginForm({
     }
   }, [created]);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitting(true);
-    try {
-      await login(email.trim(), password);
-      router.push("/");
-    } catch (err) {
-      toaster.create({
-        type: "error",
-        title: "Sign in failed",
-        description: err instanceof AuthError ? err.message : "Unable to sign in. Please try again.",
-      });
-    } finally {
-      setSubmitting(false);
-    }
+
+    loginMutation.mutate(
+      { email: email.trim(), password },
+      {
+        onSuccess: async () => {
+          await refreshUser();
+          router.push("/");
+        },
+        onError: (err) => {
+          toaster.create({
+            type: "error",
+            title: "Sign in failed",
+            description:
+              err instanceof ApiError
+                ? err.message
+                : "Unable to sign in. Please try again.",
+          });
+        },
+      },
+    );
+  };
+
+  const handleGitHub = async () => {
+    await signInWithGitHub();
   };
 
   return (
@@ -109,7 +133,7 @@ export default function LoginForm({
                 bg="btn"
                 color="btn.text"
                 _hover={{ bg: "btn.hover" }}
-                loading={submitting}
+                loading={loginMutation.isPending}
                 loadingText="Signing in…"
                 w="full"
               >
@@ -117,6 +141,17 @@ export default function LoginForm({
               </Button>
             </Stack>
           </form>
+
+          <Button
+            type="button"
+            onClick={handleGitHub}
+            variant="outline"
+            borderColor="border"
+            mt="4"
+            w="full"
+          >
+            Sign in with github
+          </Button>
         </Box>
       </Flex>
     </Box>

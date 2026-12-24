@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { Container, Heading, Text } from "@chakra-ui/react";
+import Testimonials from "@/components/testimonials/Testimonials";
 export const metadata: Metadata = {
   title: "Creative Thought Agency",
   description:
@@ -17,6 +18,7 @@ export default function HomePage() {
         notes on frontend and Next.js, publish your own work, and join a
         community of creators.
       </Text>
+      <Testimonials />
     </Container>
   );
 }

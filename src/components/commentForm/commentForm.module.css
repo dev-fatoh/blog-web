@@ -68,14 +68,18 @@
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  border: none;
+  border: 1px solid var(--btn);
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: pointer;
+  background-color: transparent;
+  color: var(--text);
 }
 .commentOpen {
   font-size: 1.4rem;
+  display: flex;
+  gap: 1rem;
   color: var(--text);
   border: none;
   border-radius: 6px;

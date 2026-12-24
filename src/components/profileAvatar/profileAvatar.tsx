@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Plus, SquarePen } from "lucide-react";
 import styles from "./profileAvatar.module.css";
+import { useUploadAvatar } from "@/hooks/useAuth";
 
 const DEFAULT_AVATAR = "/noavatar.png";
 
@@ -32,12 +33,8 @@ export default function ProfileAvatar({
     try {
       const body = new FormData();
       body.append("file", file);
-      const res = await fetch("/api/profile/avatar", { method: "POST", body });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? "Upload failed.");
-      }
-      const data = await res.json();
+      const uploadAvatar = useUploadAvatar();
+      const data = await uploadAvatar.mutateAsync(file);
       setUrl(data.photoUrl);
       router.refresh();
     } catch (err) {
@@ -63,7 +60,9 @@ export default function ProfileAvatar({
           className={styles.addBtn}
           onClick={openPicker}
           disabled={pending}
-          aria-label={hasImage ? "Change profile image" : "Upload profile image"}
+          aria-label={
+            hasImage ? "Change profile image" : "Upload profile image"
+          }
         >
           {hasImage ? (
             <SquarePen size={18} aria-hidden="true" />

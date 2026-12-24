@@ -7,6 +7,7 @@ import { LinksType } from "@/types/type";
 import { Sun, Moon, Menu, X } from "lucide-react";
 import { useTheme } from "@/components/ui/theme-provider";
 import { useAuth } from "@/context/AuthContext";
+import { useLogout } from "@/hooks/useAuth";
 import Image from "next/image";
 import { useToast } from "../ui/toaster";
 
@@ -22,9 +23,9 @@ const authLinks: LinksType[] = [
 const signedInLinks: LinksType[] = [{ title: "Profile", path: "/profile" }];
 
 export default function Navbar() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
+  const logoutMutation = useLogout();
   const [open, setOpen] = useState<boolean>(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -40,21 +41,19 @@ export default function Navbar() {
       : [...baseLinks, ...authLinks]
     : baseLinks;
 
-  const handleLogout = async () => {
-    setLoggingOut(true);
-    try {
-      await logout();
-      toast({
-        id: "loged-out",
-        type: "success",
-        title: "logout",
-        description: "you are logged out.",
-      });
-
-      setOpen(false);
-    } finally {
-      setLoggingOut(false);
-    }
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: async () => {
+        await refreshUser();
+        toast({
+          id: "loged-out",
+          type: "success",
+          title: "logout",
+          description: "you are logged out.",
+        });
+        setOpen(false);
+      },
+    });
   };
 
   useEffect(() => {
@@ -100,8 +99,8 @@ export default function Navbar() {
   }, [open]);
 
   const logoutButton = (
-    <button className={styles.logoutButton} onClick={handleLogout} disabled={loggingOut}>
-      {loggingOut ? "Logging out…" : "Logout"}
+    <button className={styles.logoutButton} onClick={handleLogout} disabled={logoutMutation.isPending}>
+      {logoutMutation.isPending ? "Logging out…" : "Logout"}
     </button>
   );
 

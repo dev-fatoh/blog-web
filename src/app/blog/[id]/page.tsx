@@ -1,39 +1,30 @@
-import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+"use client";
+
+import { useParams } from "next/navigation";
 import PostImage from "@/components/postImage/postImage";
 import LikeButton from "@/components/likeButton/likeButton";
-import { getSessionUserId } from "@/lib/session";
 import UserInfo from "@/components/userInfo/UserInfo";
 import EditPost from "@/components/editPostModel/EditPost";
 import { Box, Flex, Heading, Text, Link as ChakraLink } from "@chakra-ui/react";
-import { getPost } from "@/lib/api";
-import { getDb } from "@/lib/data-source";
 import CommentList from "@/components/commentList/CommentList";
+import { usePost } from "@/hooks/usePosts";
+import { useMe } from "@/hooks/useAuth";
+import PageSpinner from "@/components/ui/page-spinner";
+import DeletePostBtn from "@/components/deletePostButton/DeletePostBtn";
 
-// Memoized per request so generateMetadata and the page share one query.
+export default function SinglePost() {
+  const params = useParams();
+  const id = Number(params.id);
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-  const { id } = await params;
-  const post = await getPost(id);
-  if (!post) return { title: "Post Not Found" };
+  const {
+    data: post,
+    isPending: postPending,
+    isError: postError,
+  } = usePost(id);
+  const { data: user } = useMe();
 
-  return {
-    title: post.title,
-    description: post.content.slice(0, 160),
-  };
-}
-export default async function SinglePost({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const post = await getPost(id);
-  if (!post) notFound();
+  if (postPending) return <PageSpinner />;
+  if (postError || !post) return <p>Post Not Found</p>;
 
   const {
     title,
@@ -45,30 +36,28 @@ export default async function SinglePost({
     createdAt,
   } = post;
 
-  const userId = await getSessionUserId();
-  let initialLiked = false;
-  if (userId) {
-    const db = await getDb();
-    initialLiked = !!(await db.getRepository("PostLike").findOne({
-      where: { userId, postId },
-    }));
-  }
+  const userId = user?.id ?? null;
 
   return (
     <Flex
       minH="100vh"
       alignItems="center"
-      direction={{ base: "column", smDown: "column", md: "row" }}
+      direction={{
+        base: "column",
+        smDown: "column",
+        md: "column",
+        lgTo2xl: "row",
+      }}
       mt={{ base: "10", smDown: "40", md: "20", mdToLg: "40" }}
       gap={{ base: "10", md: "20" }}
-      p={{ base: "4", md: "6" }}
-      maxW="container.xl"
+      p={{ base: "3", md: "6" }}
+      maxW="container.2xl"
       mx="auto"
       width="full"
     >
       <Box
         flex="1"
-        width={{ base: "full", smDown: "md", smToLg: "xl", lg: "2xl" }}
+        width={{ base: "full", smDown: "full", smToMd: "xl", mdToLg: "2xl" }}
         position="relative"
         borderRadius="md"
         overflow="hidden"
@@ -83,13 +72,13 @@ export default async function SinglePost({
       </Box>
       <Box
         flex={{ base: "1", lg: "1.5" }}
-        width={{ base: "full", smDown: "sm", smToLg: "xl" }}
+        width={{ base: "full", smDown: "full", smToMd: "2xl" }}
         mx={{ base: "3", smToLg: "auto" }}
       >
         <Heading
           as="h1"
           mb={{ base: "6", md: "10" }}
-          fontSize={{ base: "2xl", md: "3xl", lg: "4xl" }}
+          fontSize="3xl"
           overflowWrap="anywhere"
           lineHeight="1.2"
         >
@@ -108,7 +97,7 @@ export default async function SinglePost({
           <LikeButton
             postId={postId}
             initialLikes={likes}
-            initialLiked={initialLiked}
+            initialLiked={false}
           />
         </Flex>
         <Text
@@ -116,20 +105,23 @@ export default async function SinglePost({
           whiteSpace="pre-wrap"
           lineHeight="1.7"
           overflowWrap="anywhere"
-          fontSize={{ base: "md", md: "lg", lg: "xl" }}
+          fontSize={{ base: "2xl", mdToLg: "3xl", lg: "lg" }}
           mb={{ base: "6", md: "10" }}
         >
           {content}
         </Text>
-        {userId === author.id && (
-          <EditPost
-            postId={postId}
-            postTitle={title}
-            postContent={content}
-            postPhotoUrl={photoUrl ?? null}
-          />
-        )}
-        <CommentList userId={userId} postId={postId} />
+        <Flex align="center" gap="4">
+          {userId === author.id && (
+            <EditPost
+              postId={postId}
+              postTitle={title}
+              postContent={content}
+              postPhotoUrl={photoUrl ?? null}
+            />
+          )}
+          {userId === author.id && <DeletePostBtn postId={postId} />}
+        </Flex>
+        <CommentList postId={postId} userId={userId} />
         <Box mt={{ base: "6", md: "8" }} width="full">
           <ChakraLink
             href={`/userPosts/${author?.id}`}

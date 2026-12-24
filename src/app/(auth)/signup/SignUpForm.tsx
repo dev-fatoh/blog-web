@@ -4,7 +4,8 @@ import { useState } from "react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { Box, Button, Field, Flex, Heading, Input, Link, Stack, Text } from "@chakra-ui/react";
-import { useAuth, AuthError } from "@/context/AuthContext";
+import { useSignup } from "@/hooks/useAuth";
+import { ApiError } from "@/lib/api/http";
 
 type Field = "name" | "email" | "password" | "confirmPassword";
 type Values = Record<Field, string>;
@@ -26,7 +27,7 @@ function validate(values: Values): Errors {
 
 export default function SignUpForm() {
   const router = useRouter();
-  const { signup } = useAuth();
+  const signupMutation = useSignup();
   const [values, setValues] = useState<Values>({
     name: "",
     email: "",
@@ -35,7 +36,6 @@ export default function SignUpForm() {
   });
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (field: Field) => (event: React.ChangeEvent<HTMLInputElement>) => {
     setValues((prev) => ({ ...prev, [field]: event.target.value }));
@@ -53,22 +53,21 @@ export default function SignUpForm() {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      await signup(values.name.trim(), values.email.trim(), values.password);
-      // Account created and signed in on the server — go to login with a toast.
-      router.push("/login?created=1");
-      return;
-    } catch (err) {
-      // Account already exists → send the user to the login page.
-      if (err instanceof AuthError && err.status === 409) {
-        router.push(`/login?email=${encodeURIComponent(values.email.trim())}`);
-        return;
-      }
-      setServerError(err instanceof AuthError ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    signupMutation.mutate(
+      { name: values.name.trim(), email: values.email.trim(), password: values.password },
+      {
+        onSuccess: () => {
+          router.push("/login?created=1");
+        },
+        onError: (err) => {
+          if (err instanceof ApiError && err.status === 409) {
+            router.push(`/login?email=${encodeURIComponent(values.email.trim())}`);
+            return;
+          }
+          setServerError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
+        },
+      },
+    );
   };
 
   return (
@@ -198,7 +197,7 @@ export default function SignUpForm() {
                 bg="btn"
                 color="btn.text"
                 _hover={{ bg: "btn.hover" }}
-                loading={submitting}
+                loading={signupMutation.isPending}
                 loadingText="Creating account…"
                 w="full"
               >
