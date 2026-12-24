@@ -2,7 +2,7 @@
 
 A comprehensive reference for **Auth.js** (formerly NextAuth.js) — an open-source authentication library for the web. This guide covers the library's design, core concepts, installation, framework configuration, and production best practices.
 
-> **Project note:** Auth.js is **not** a dependency of this repository. This document is a standalone, framework-agnostic reference. The library's own docs now live under [Better Auth](https://better-auth.com/blog/authjs-joins-better-auth); always cross-check against the official source at [authjs.dev](https://authjs.dev).
+> **Project note:** Auth.js (`next-auth@beta`) **is** used in this repository for GitHub login (see `src/auth.ts`). This document is a standalone, framework-agnostic reference. The library's own docs now live under [Better Auth](https://better-auth.com/blog/authjs-joins-better-auth); always cross-check against the official source at [authjs.dev](https://authjs.dev).
 
 ---
 

@@ -19,7 +19,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             db.getRepository("User").create({
               name: profile.name ?? profile.login ?? email,
               email,
-              photoUrl: profile.image ?? null,
+              photoUrl: profile.avatar_url ?? null,
             }),
           );
         }

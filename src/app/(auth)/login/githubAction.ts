@@ -3,5 +3,5 @@
 import { signIn } from "@/auth";
 
 export async function signInWithGitHub() {
-  await signIn("github", { callbackUrl: "/api/auth/app-session?next=/" });
+  await signIn("github", { redirectTo: "/api/auth/app-session?next=/" });
 }

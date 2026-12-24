@@ -20,6 +20,9 @@ export async function GET(request: Request) {
   }
 
   await setSession(user.id);
-  const next = new URL(request.url).searchParams.get("next") || "/";
+  const rawNext = new URL(request.url).searchParams.get("next") || "/";
+  // Only allow same-site paths: block https://evil.com and //evil.com
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
   return NextResponse.redirect(new URL(next, request.url));
 }
