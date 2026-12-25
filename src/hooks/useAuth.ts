@@ -34,10 +34,9 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await logout(); // clears the app session cookie
-      // Also clear the Auth.js (GitHub) session, otherwise
-      // /api/auth/app-session would silently sign the user back in.
+      // Auth.js first: it needs its csrf cookie to accept signout.
       await signOut({ redirect: false });
+      await logout(); // clears the app session + any leftover auth cookies
     },
     onSuccess: () => {
       queryClient.setQueryData(queryKeys.auth.me, null);

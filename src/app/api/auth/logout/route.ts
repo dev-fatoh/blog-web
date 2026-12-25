@@ -24,7 +24,9 @@ export async function POST() {
   await clearSession(); // app "session" cookie (email + GitHub bridge)
   const cookieStore = await cookies();
   for (const name of AUTH_COOKIES) {
-    cookieStore.delete(name);
+    // Explicit expired cookie matching path=/ (delete() alone can
+    // be overridden when middleware re-issues the session cookie).
+    cookieStore.set(name, "", { path: "/", maxAge: 0, expires: new Date(0) });
   }
   return NextResponse.json({ ok: true });
 }
